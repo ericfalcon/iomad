@@ -40,6 +40,8 @@ class AssignSubmissionTableMerger extends GenericTableMerger {
 
     private $findassignsubmissions;
 
+    private $duplicateddatamerger;
+
     public function __construct() {
         parent::__construct(new AssignSubmissionDuplicatedDataMerger());
         $this->findassignsubmissions = new db_assign_submission();
