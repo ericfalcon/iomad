@@ -103,6 +103,7 @@ class auth extends \auth_plugin_base {
     /**
      * Constructor.
      */
+    public $spname;
     public $certpem;
     public $certcrt;
     public $metadatalist;

@@ -32,6 +32,9 @@ class generator_testcase extends \advanced_testcase {
      */
     public function setUp(): void {
         $this->resetAfterTest();
+
+        // IOMAD resolves the site wide IdPs only for logged in users without a company.
+        $this->setAdminUser();
     }
 
     /**
