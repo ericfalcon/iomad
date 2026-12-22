@@ -142,6 +142,9 @@ if (!empty($CFG->local_email_templates_migrating)) {
 }
 
 // check if ajax callback
+// Template titles come from the language customisation table, customised ones first.
+$titlesql = "COALESCE(NULLIF(cl.local, ''), cl.master)";
+
 if ($ajaxtemplate) {
     $parts = explode('.', $ajaxtemplate);
     list($type, $id, $managertype, $senttemplatename) = $parts;
@@ -182,7 +185,7 @@ if ($ajaxtemplate) {
                      ON (et.lang=cl.lang
                          AND cl.stringid = CONCAT(et.name, '_name'))
                     WHERE et.$tablekey = :id AND et.lang = :lang
-                    ORDER BY cl.master";
+                    ORDER BY $titlesql";
         $sqlparams = ['id' => $id, 'lang' => $lang];
 
         // Set up the headings
@@ -369,13 +372,13 @@ if ($manage) {
     }
 
     if (!empty($search)) {
-        $searchsql = " AND " . $DB->sql_like('cl.master', ':templatename', false);
+        $searchsql = " AND " . $DB->sql_like($titlesql, ':templatename', false);
     } else {
         $searchsql = "";
     }
 
     // Set up the table.
-    $selectsql = "et.*, cl.master AS templatename, :prefix AS prefix";
+    $selectsql = "et.*, $titlesql AS templatename, :prefix AS prefix";
     if (empty($templatesetid)) {
         $fromsql = "{email_template} et
                     JOIN {tool_customlang} cl
@@ -396,21 +399,21 @@ if ($manage) {
     $enabledrecs = $DB->get_records_sql_menu("SELECT et.id, et.disabled
                                               FROM $fromsql
                                               WHERE $wheresql
-                                              ORDER BY cl.master",
+                                              ORDER BY $titlesql",
                                               $sqlparams,
                                               $page * $perpage,
                                               $perpage);
     $manenabledrecs = $DB->get_records_sql_menu("SELECT et.id, et.disabledmanager
                                                  FROM $fromsql
                                                  WHERE $wheresql
-                                                 ORDER BY cl.master",
+                                                 ORDER BY $titlesql",
                                                  $sqlparams,
                                                  $page * $perpage,
                                                  $perpage);
     $supenabledrecs = $DB->get_records_sql_menu("SELECT et.id, et.disabledsupervisor
                                                  FROM $fromsql
                                                  WHERE $wheresql
-                                                 ORDER BY cl.master",
+                                                 ORDER BY $titlesql",
                                                  $sqlparams,
                                                  $page * $perpage,
                                                  $perpage);
