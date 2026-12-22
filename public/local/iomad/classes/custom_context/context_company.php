@@ -19,6 +19,7 @@ namespace local_iomad\custom_context;
 use coding_exception;
 use context_system;
 use core\context;
+use core\context\system;
 use local_iomad\iomad;
 use moodle_url;
 use stdClass;
@@ -33,6 +34,8 @@ use stdClass;
  * @since     Moodle 4.3
  */
 class context_company extends context {
+    /** @var int numeric context level value matching CONTEXT_COMPANY */
+    public const LEVEL = 13;
 
     /**
      * Please use context_company::instance($companyid) if you need the instance of context.
@@ -120,7 +123,7 @@ class context_company extends context {
      * @return string|null table name for all levels except system.
      */
     protected static function get_instance_table(): ?string {
-        return 'company';
+        return 'local_iomad_companies';
     }
 
     /**
