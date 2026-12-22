@@ -194,7 +194,7 @@ class auth extends \auth_plugin_base {
      */
     public function is_debugging() {
         $debug = 'debug' . $this->postfix;
-        return (bool) $this->config->$debug;
+        return !empty($this->config->$debug);
     }
 
     /**
@@ -947,16 +947,13 @@ class auth extends \auth_plugin_base {
      */
     protected function redirect_blocked_access() {
 
-        // IOMAD.
-        $flagredirecturl = 'flagredirecturl' . $postfix;
-        $flagmessage = 'flagmessage' . $postfix;
-
-        if (!empty($this->config->$flagredirecturl)) {
-            redirect(new moodle_url($this->config->$flagredirecturl));
+        // IOMAD - The constructor already gives priority to the settings of the company.
+        if (!empty($this->config->flagredirecturl)) {
+            redirect(new moodle_url($this->config->flagredirecturl));
         } else {
             $this->log(__FUNCTION__ . ' no redirect URL value set.');
             // Fallback to flag message if redirect URL not set.
-            $this->error_page($this->config->$flagmessage);
+            $this->error_page($this->config->flagmessage);
         }
     }
 
@@ -964,17 +961,14 @@ class auth extends \auth_plugin_base {
      * Handles blocked access based on configuration.
      */
     protected function handle_blocked_access() {
-        // IOMAD.
-        $flagresponsetype = 'flagresponsetype' . $postfix;
-        $flagmessage = 'flagmessage' . $postfix;
-
-        switch ($this->config->$flagresponsetype) {
+        // IOMAD - The constructor already gives priority to the settings of the company.
+        switch ($this->config->flagresponsetype) {
             case iomadsaml2_settings::OPTION_FLAGGED_LOGIN_REDIRECT:
                 $this->redirect_blocked_access();
                 break;
             case iomadsaml2_settings::OPTION_FLAGGED_LOGIN_MESSAGE:
             default:
-                $this->error_page($this->config->$flagmessage);
+                $this->error_page($this->config->flagmessage);
                 break;
         }
     }
@@ -1005,15 +999,18 @@ class auth extends \auth_plugin_base {
      */
     public function is_access_allowed_for_member($attributes) {
         // IOMAD.
-        $grouprules = 'grouprules' . $postfix;
-        $idpattr = 'idpattr' . $postfix;
+        $grouprules = 'grouprules' . $this->postfix;
+        if (empty($this->config->$grouprules)) {
+            // Use the site setting.
+            $grouprules = 'grouprules';
+        }
 
         // If there is no encumberance attribute configured in Moodle, let them pass.
         if (empty($this->config->$grouprules)) {
             return true;
         }
 
-        $uid = $attributes[$this->config->$idpattr][0];
+        $uid = $attributes[$this->config->idpattr][0];
         $rules = group_rule::get_list($this->config->$grouprules);
         $userhasgroups = false;
 
@@ -1176,7 +1173,11 @@ class auth extends \auth_plugin_base {
      */
     public function get_email_from_attributes(array $attributes) {
         // IOMAD.
-        $field_map_email = 'field_map_email' . $postfix;
+        $field_map_email = 'field_map_email' . $this->postfix;
+        if (empty($this->config->$field_map_email)) {
+            // Use the site setting.
+            $field_map_email = 'field_map_email';
+        }
 
         if (!empty($this->config->$field_map_email) && !empty($attributes[$this->config->$field_map_email])) {
             return $attributes[$this->config->$field_map_email][0];
@@ -1194,7 +1195,11 @@ class auth extends \auth_plugin_base {
      */
     private function get_username_from_attributes(array $attributes) {
         // IOMAD.
-        $field_map_username = 'field_map_username' . $postfix;
+        $field_map_username = 'field_map_username' . $this->postfix;
+        if (empty($this->config->$field_map_username)) {
+            // Use the site setting.
+            $field_map_username = 'field_map_username';
+        }
 
     if (!empty($this->config->$field_map_username) && !empty($attributes[$this->config->$field_map_username])) {
             return strtolower($attributes[$this->config->$field_map_username][0]);

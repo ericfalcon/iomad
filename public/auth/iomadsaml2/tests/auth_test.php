@@ -71,7 +71,8 @@ final class auth_test extends \advanced_testcase {
         $data->forceunique = $unique;
         $data->signup = false;
         $data->visible = '0';
-        $data->categoryid = '0';
+        // IOMAD only returns fields which belong to an existing category.
+        $data->categoryid = $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category ' . $shortname])->id;
 
         $DB->insert_record('user_info_field', $data);
 
@@ -526,7 +527,7 @@ final class auth_test extends \advanced_testcase {
             'email' => ['samluser1@example.com'],
         ];
         set_config('autocreate', '1', 'auth_iomadsaml2');
-        $CFG->allowemailaddresses = 'other.com';
+        set_config('allowemailaddresses', 'other.com');
         $auth = $this->get_mocked_auth();
 
         $sink = $this->redirectEvents();
@@ -695,13 +696,16 @@ final class auth_test extends \advanced_testcase {
 
         // Checking that the events contain the expected values.
         $events = $sink->get_events();
-        $this->assertCount(3, $events);
+        $this->assertCount(4, $events);
         $event = array_pop($events);
         $this->assertInstanceOf('\core\event\user_loggedin', $event);
         $this->assertEquals($USER->id, $event->get_data()['objectid']);
         $event = array_pop($events);
         $this->assertInstanceOf('\core\event\user_updated', $event);
         $this->assertEquals($USER->id, $event->get_data()['objectid']);
+        $event = array_pop($events);
+        $this->assertInstanceOf('\core\event\user_password_updated', $event);
+        $this->assertEquals($USER->id, $event->get_data()['relateduserid']);
         $event = array_pop($events);
         $this->assertInstanceOf('\core\event\user_created', $event);
         $this->assertEquals($USER->id, $event->get_data()['objectid']);
@@ -1228,6 +1232,41 @@ final class auth_test extends \advanced_testcase {
     }
 
     /**
+     * The settings of the company have priority over the ones of the site, which are used when the company has none.
+     */
+    public function test_company_settings(): void {
+        global $SESSION;
+
+        $company = $this->getDataGenerator()->get_plugin_generator('local_iomad')->create_company();
+        set_config('grouprules', "deny site=blocked\n", 'auth_iomadsaml2');
+        set_config('field_map_email', 'sitemail', 'auth_iomadsaml2');
+        $attributes = [
+            'uid' => ['user1'],
+            'site' => ['blocked'],
+            'department' => ['blocked'],
+            'sitemail' => ['site@example.com'],
+            'companymail' => ['company@example.com'],
+        ];
+        $companyonly = ['uid' => ['user1'], 'department' => ['blocked']];
+
+        // The company has no settings.
+        $SESSION->currenteditingcompany = $company->id;
+        $auth = get_auth_plugin('iomadsaml2');
+        $this->assertFalse($auth->is_access_allowed_for_member($attributes));
+        $this->assertTrue($auth->is_access_allowed_for_member($companyonly));
+        $this->assertEquals('site@example.com', $auth->get_email_from_attributes($attributes));
+
+        // The company has its own settings.
+        set_config("grouprules_{$company->id}", "deny department=blocked\n", 'auth_iomadsaml2');
+        set_config("field_map_email_{$company->id}", 'companymail', 'auth_iomadsaml2');
+        $auth = get_auth_plugin('iomadsaml2');
+        $this->assertFalse($auth->is_access_allowed_for_member($companyonly));
+        $this->assertEquals('company@example.com', $auth->get_email_from_attributes($attributes));
+
+        unset($SESSION->currenteditingcompany);
+    }
+
+    /**
      * Test test_update_custom_user_profile_fields
      *
      * @dataProvider provider_update_custom_user_profile_fields
@@ -1249,7 +1288,8 @@ final class auth_test extends \advanced_testcase {
         $pid = $DB->insert_record('user_info_field', [
             'shortname'  => $fieldname,
             'name'       => 'Test Field',
-            'categoryid' => 1,
+            // IOMAD only returns fields which belong to an existing category.
+            'categoryid' => $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category'])->id,
             'datatype'   => 'text',
         ]);
 
@@ -1551,8 +1591,10 @@ final class auth_test extends \advanced_testcase {
         $this->resetAfterTest();
 
         // Set up the initials.
+        // IOMAD only returns fields which belong to an existing category.
+        $categoryid = $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category'])->id;
         $DB->insert_record('user_info_field', ['shortname' => 'specialities', 'name' => 'Specialities', 'required' => 1,
-                'visible' => 1, 'locked' => 0, 'categoryid' => 1, 'datatype' => 'text']);
+                'visible' => 1, 'locked' => 0, 'categoryid' => $categoryid, 'datatype' => 'text']);
         $user = $this->getDataGenerator()->create_user(['auth' => 'iomadsaml2']);
         $auth = get_auth_plugin($user->auth);
 
