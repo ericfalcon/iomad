@@ -143,6 +143,9 @@ if (!empty($CFG->local_iomad_email_templates_migrating)) {
 }
 
 // Check if ajax callback.
+// Template titles come from the language customisation table, customised ones first.
+$titlesql = "COALESCE(NULLIF(cl.local, ''), cl.master)";
+
 if ($ajaxtemplate) {
     $parts = explode('.', $ajaxtemplate);
     list($type, $id, $managertype, $senttemplatename) = $parts;
@@ -193,7 +196,7 @@ if ($ajaxtemplate) {
                     WHERE et.$tablekey = :id
                     AND ets.lang = :lang
                     AND tcc.name = :component
-                    ORDER BY cl.master";
+                    ORDER BY $titlesql";
         $sqlparams = ['id' => $id,
                       'lang' => $lang,
                       'component' => 'local_iomad'];
@@ -406,7 +409,7 @@ if ($manage) {
     }
 
     if (!empty($search)) {
-        $searchsql = " AND " . $DB->sql_like('cl.master', ':templatename', false);
+        $searchsql = " AND " . $DB->sql_like($titlesql, ':templatename', false);
     } else {
         $searchsql = "";
     }
@@ -426,7 +429,7 @@ if ($manage) {
                   ets.subject,
                   ets.body,
                   ets.signature,
-                  cl.master AS templatename,
+                  $titlesql AS templatename,
                   ets.id as templatestringid,
                   :prefix AS prefix";
     if (empty($templatesetid)) {
@@ -456,25 +459,25 @@ if ($manage) {
     }
 
     // Set up the headings -- All this for the checkbox.
-    $enabledrecs = $DB->get_records_sql_menu("SELECT DISTINCT et.id, et.disabled, cl.master
+    $enabledrecs = $DB->get_records_sql_menu("SELECT DISTINCT et.id, et.disabled, $titlesql
                                               FROM $fromsql
                                               WHERE $wheresql
-                                              ORDER BY cl.master",
+                                              ORDER BY $titlesql",
                                              $sqlparams,
                                              $page * $perpage,
                                              $perpage);
 
-    $manenabledrecs = $DB->get_records_sql_menu("SELECT DISTINCT et.id, et.disabledmanager, cl.master
+    $manenabledrecs = $DB->get_records_sql_menu("SELECT DISTINCT et.id, et.disabledmanager, $titlesql
                                                  FROM $fromsql
                                                  WHERE $wheresql
-                                                 ORDER BY cl.master",
+                                                 ORDER BY $titlesql",
                                                 $sqlparams,
                                                 $page * $perpage,
                                                 $perpage);
-    $supenabledrecs = $DB->get_records_sql_menu("SELECT DISTINCT et.id, et.disabledsupervisor, cl.master
+    $supenabledrecs = $DB->get_records_sql_menu("SELECT DISTINCT et.id, et.disabledsupervisor, $titlesql
                                                  FROM $fromsql
                                                  WHERE $wheresql
-                                                 ORDER BY cl.master",
+                                                 ORDER BY $titlesql",
                                                 $sqlparams,
                                                 $page * $perpage,
                                                 $perpage);
