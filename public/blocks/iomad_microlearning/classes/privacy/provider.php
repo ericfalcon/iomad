@@ -78,7 +78,7 @@ class provider implements
                 'accesskey' => 'privacy:metadata:microlearning_thread_user:accesskey',
                 'timecreated' => 'privacy:metadata:microlearning_thread_user:timecreated',
             ],
-            'privacy:metadata:block_iomad_microlearning_thread_users'
+            'privacy:metadata:microlearning_thread_user'
         );
 
         return $collection;
@@ -199,7 +199,7 @@ class provider implements
         }
 
         $params = [
-            'userid' => $context->id,
+            'contextid' => $context->id,
             'contextuser' => CONTEXT_USER,
         ];
 

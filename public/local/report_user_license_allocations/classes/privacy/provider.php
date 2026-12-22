@@ -67,7 +67,7 @@ class provider implements
                 'action' => 'privacy:metadata:local_report_user_lic_allocs:action',
                 'issuedate' => 'privacy:metadata:local_report_user_lic_allocs:issuedate',
             ],
-            'privacy:metadata:local_report_user_license_allocations'
+            'privacy:metadata:local_report_user_lic_allocs'
         );
 
         return $collection;
@@ -177,7 +177,7 @@ class provider implements
         }
 
         $params = [
-            'userid' => $context->id,
+            'contextid' => $context->id,
             'contextuser' => CONTEXT_USER,
         ];
 
