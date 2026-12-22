@@ -14,10 +14,11 @@
 }
 
 .card-block .alert {
-    padding: 0.5rem 1rem !important;
+    padding: 0.5rem 1rem !important; /* stylelint-disable-line declaration-no-important */
 }
 
-.card-block .coursetitle, .card-block .learningpathtitle {
+.card-block .coursetitle,
+.card-block .learningpathtitle {
     font-size: 1.171875rem;
 }
 
@@ -25,7 +26,8 @@
     margin-top: 20px;
 }
 
-.pathcourselist, #prospectivelist {
+.pathcourselist,
+#prospectivelist {
     min-height: 5rem;
     border: dotted 1px #d5d5d5;
     padding-left: 0;
@@ -48,12 +50,12 @@
 }
 
 .pathbox {
-    position: relative !important;
+    position: relative !important; /* stylelint-disable-line declaration-no-important */
 }
 
 .pathbox .coursewrapper {
-    position: inherit !important;
-    white-space: normal !important;
+    position: inherit !important; /* stylelint-disable-line declaration-no-important */
+    white-space: normal !important; /* stylelint-disable-line declaration-no-important */
 }
 
 .pathbox .courselink {
@@ -75,11 +77,12 @@
     padding: 0.5rem;
 }
 
-.nogroupcourses, #noprospective {
-    padding: 0.5rem 1rem !important;
+.nogroupcourses,
+#noprospective {
+    padding: 0.5rem 1rem !important; /* stylelint-disable-line declaration-no-important */
 }
 .lpgrouprow {
-    margin: 10px!important;
+    margin: 10px !important; /* stylelint-disable-line declaration-no-important */
 }
 
 .lpprogresscol {
@@ -124,5 +127,5 @@
 }
 
 #iomad_learningpaths .bg-none {
-    background-color: #666 !important;
+    background-color: #666 !important; /* stylelint-disable-line declaration-no-important */
 }
