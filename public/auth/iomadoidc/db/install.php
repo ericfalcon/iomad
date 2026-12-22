@@ -36,9 +36,7 @@ function xmldb_auth_iomadoidc_install() {
     }
 
     // Create unique constraint on (iomadoidcuniqid, tokenresource) to prevent duplicate tokens.
-    // Use CREATE UNIQUE INDEX which works on both MySQL and PostgreSQL.
-    // Note: PostgreSQL doesn't support column length prefixes, so we use full columns.
-    // For MySQL, the columns are naturally short enough (GUID + resource URL).
-    $sql = 'CREATE UNIQUE INDEX idx_iomadoidc_unique ON {auth_iomadoidc_token} (iomadoidcuniqid, tokenresource)';
-    $DB->execute($sql);
+    $table = new xmldb_table('auth_iomadoidc_token');
+    $index = new xmldb_index('iomadoidcuniqid_tokenresource', XMLDB_INDEX_UNIQUE, ['iomadoidcuniqid', 'tokenresource']);
+    $DB->get_manager()->add_index($table, $index);
 }
