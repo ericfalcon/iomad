@@ -132,6 +132,8 @@ class restrict_email_template extends external_api {
             $DB->set_field($tablename, $tablefield, $newvalue, ['name' => $senttemplatename, $tablekey => $id]);
         } else {
             // Get all the records.
+            // Template titles come from the language customisation table, customised ones first.
+            $titlesql = "COALESCE(NULLIF(cl.local, ''), cl.master)";
             $findsql = "SELECT et.id, et.name
                         FROM {" . $tablename . "} et
                         JOIN {" . $tablenamestrings ."} ets
@@ -144,7 +146,7 @@ class restrict_email_template extends external_api {
                         WHERE et.$tablekey = :id
                         AND ets.lang = :lang
                         AND tcc.name = :component
-                        ORDER BY cl.master";
+                        ORDER BY $titlesql";
             $sqlparams = ['id' => $id,
                           'lang' => $lang,
                           'component' => 'local_iomad'];
