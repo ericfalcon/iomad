@@ -71,7 +71,7 @@ class auth_iomadoidc_iomadoidcclient_testcase extends \advanced_testcase {
      *
      * @return array Array of arrays of test parameters.
      */
-    public function dataprovider_endpoints() {
+    public static function dataprovider_endpoints() {
         $tests = [];
 
         $tests['oneinvalid'] = [

@@ -30,7 +30,7 @@ class auth_iomadsaml2_sitedata_test extends advanced_testcase {
     public function test_it_creates_the_directory_if_it_does_not_exist() {
         global $CFG;
 
-        $expected = "{$CFG->dataroot}/saml2";
+        $expected = "{$CFG->dataroot}/iomadsaml2";
         self::assertFalse(file_exists($expected));
 
         /** @var auth_plugin_iomadsaml2 $iomadsaml2 */

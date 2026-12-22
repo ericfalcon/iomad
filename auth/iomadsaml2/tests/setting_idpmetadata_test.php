@@ -34,7 +34,17 @@ class setting_idpmetadata_test extends advanced_testcase {
     private static $config;
 
     protected function setUp(): void {
+        global $iomadsaml2auth;
+
         parent::setUp();
+        $this->resetAfterTest();
+
+        // IOMAD resolves the site wide IdPs only for logged in users without a company.
+        $this->setAdminUser();
+
+        // The plugin setup is only loaded once, do not keep the company of a previous test.
+        $iomadsaml2auth = new \auth_iomadsaml2\auth();
+
         self::$config = new setting_idpmetadata();
     }
 
@@ -79,7 +89,7 @@ class setting_idpmetadata_test extends advanced_testcase {
         }
 
         $file = md5('xml') . '.idp.xml';
-        $file = "{$CFG->dataroot}/saml2/{$file}";
+        $file = "{$CFG->dataroot}/iomadsaml2/{$file}";
         self::assertFileExists($file);
         $actual = file_get_contents($file);
         self::assertSame(trim($xml), $actual, "Invalid saved XML contents for: {$file}");
@@ -111,7 +121,7 @@ class setting_idpmetadata_test extends advanced_testcase {
         }
 
         $file = md5("xml") . '.idp.xml';
-        $file = "{$CFG->dataroot}/saml2/{$file}";
+        $file = "{$CFG->dataroot}/iomadsaml2/{$file}";
         self::assertFileExists($file);
         $actual = file_get_contents($file);
         self::assertSame(trim($xml), $actual, "Invalid saved XML contents for: {$file}");
