@@ -58,7 +58,8 @@ class auth_iomadsaml2_user_fields_test extends advanced_testcase {
         $data->forceunique = $unique;
         $data->signup = false;
         $data->visible = '0';
-        $data->categoryid = '0';
+        // IOMAD only returns fields which belong to an existing category.
+        $data->categoryid = $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category ' . $shortname])->id;
 
         $DB->insert_record('user_info_field', $data);
 
@@ -130,7 +131,7 @@ class auth_iomadsaml2_user_fields_test extends advanced_testcase {
      * Test data for self::test_is_custom_profile_field().
      * @return array
      */
-    public function is_custom_profile_field_data_provider(): array {
+    public static function is_custom_profile_field_data_provider(): array {
         return [
             ['profile_field_test', true],
             ['profiletest', false],
@@ -159,7 +160,7 @@ class auth_iomadsaml2_user_fields_test extends advanced_testcase {
      * Test data for self::test_get_short_name().
      * @return array
      */
-    public function get_short_name_data_provider(): array {
+    public static function get_short_name_data_provider(): array {
         return [
             ['profile_field_test', 'test'],
             ['profile_field_profile_field_test', 'profile_field_test'],
