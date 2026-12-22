@@ -111,7 +111,7 @@ class auth_iomadoidc_privacy_testcase extends \core_privacy\tests\provider_testc
 
         $writer = \core_privacy\local\request\writer::with_context($usercontext);
         $this->assertFalse($writer->has_any_data());
-        $approvedlist = new core_privacy\local\request\approved_contextlist($user, 'auth_iomadoidc', [$usercontext->id]);
+        $approvedlist = new \core_privacy\local\request\approved_contextlist($user, 'auth_iomadoidc', [$usercontext->id]);
         provider::export_user_data($approvedlist);
         // Token.
         $data = $writer->get_data([

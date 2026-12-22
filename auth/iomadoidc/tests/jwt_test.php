@@ -47,7 +47,7 @@ class auth_iomadoidc_jwt_testcase extends \advanced_testcase {
      *
      * @return array Array of arrays of test parameters.
      */
-    public function dataprovider_decode() {
+    public static function dataprovider_decode() {
         $tests = [];
 
         $tests['emptytest'] = [
