@@ -78,7 +78,7 @@ class provider implements
                 'lastname' => 'privacy:metadata:invoice:lastname',
                 'date' => 'privacy:metadata:invoice:date',
             ],
-            'privacy:metadata:block_iomad_commerce_invoices'
+            'privacy:metadata:invoice'
         );
 
         return $collection;
@@ -178,7 +178,7 @@ class provider implements
         }
 
         $params = [
-            'userid' => $context->id,
+            'contextid' => $context->id,
             'contextuser' => CONTEXT_USER,
         ];
 
