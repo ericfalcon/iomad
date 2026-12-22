@@ -798,3 +798,13 @@ $string['microlearning_nugget_reminder2_name_help'] = 'This email is sent out to
 $string['microlearning_nugget_reminder2_subject'] = 'Reminder - New microlearning nugget for you.';
 $string['microlearning_nugget_reminder2_body'] = '<p>Hi {User_FirstName}</p>
 <p>You have not yet completed your microlearning nugget. You can access this by clicking on <a href="{Nugget_URL}">{Nugget_Name}</a> or by logging into the <a href="{SiteURL}">Site</a></p>';
+
+// Events and privacy.
+$string['usercoursecertificaterecreated'] = 'User course certificate recreated';
+$string['usercoursecleared'] = 'User course cleared';
+$string['usercoursepurged'] = 'User course purged';
+$string['usercoursereset'] = 'User course reset';
+$string['privacy:metadata:transient_tokens'] = 'The short-lived tokens used for single sign-on';
+$string['privacy:metadata:transient_tokens:expires'] = 'The time the token expires';
+$string['privacy:metadata:transient_tokens:token'] = 'The token';
+$string['privacy:metadata:transient_tokens:userid'] = 'The ID of the user the token was created for';

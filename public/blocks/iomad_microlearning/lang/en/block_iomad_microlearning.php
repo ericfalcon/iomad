@@ -176,3 +176,7 @@ $string['url'] = 'URL';
 $string['url_help'] = 'Specify a site URL instead';
 $string['userassigned'] = 'User assigned';
 $string['userunassigned'] = 'User unassigned';
+
+// Events.
+$string['groupcreated'] = 'Microlearning group created';
+$string['groupupdated'] = 'Microlearning group updated';
