@@ -30,6 +30,9 @@ final class metadata_refresh_test extends \advanced_testcase {
     /** @var \Prophecy\Prophet */
     protected $prophet;
 
+    /** @var int The metadata is refreshed for each company. */
+    protected $companyid;
+
     /**
      * Set up
      */
@@ -39,6 +42,7 @@ final class metadata_refresh_test extends \advanced_testcase {
             $this->prophet = new \Prophecy\Prophet();
         }
         $this->resetAfterTest(true);
+        $this->companyid = $this->getDataGenerator()->get_plugin_generator('local_iomad')->create_company()->id;
     }
 
     /**
@@ -50,11 +54,11 @@ final class metadata_refresh_test extends \advanced_testcase {
     }
 
     public function test_metadata_refresh_disabled(): void {
-        set_config('idpmetadatarefresh', 0, 'auth_iomadsaml2');
-        set_config('idpmetadata', 'http://somefakeidpurl.local', 'auth_iomadsaml2');
+        set_config("idpmetadatarefresh_{$this->companyid}", 0, 'auth_iomadsaml2');
+        set_config("idpmetadata_{$this->companyid}", 'http://somefakeidpurl.local', 'auth_iomadsaml2');
 
         $refreshtask = new metadata_refresh();
-        $this->expectOutputString('IdP metadata refresh is not configured. ' .
+        $this->expectOutputString("IdP metadata refresh is not configured for company ID {$this->companyid}. " .
             "Enable it in the auth settings or disable this scheduled task\n");
         self::assertFalse($refreshtask->execute());
     }
@@ -64,22 +68,22 @@ final class metadata_refresh_test extends \advanced_testcase {
 <?xml version="1.0" encoding="utf-8"?>
 <somexml>yada</somexml>
 XML;
-        set_config('idpmetadatarefresh', 1, 'auth_iomadsaml2');
-        set_config('idpmetadata', $randomxml, 'auth_iomadsaml2');
+        set_config("idpmetadatarefresh_{$this->companyid}", 1, 'auth_iomadsaml2');
+        set_config("idpmetadata_{$this->companyid}", $randomxml, 'auth_iomadsaml2');
 
         $refreshtask = new metadata_refresh();
 
-        $this->expectOutputString('IdP metadata config not a URL, nothing to refresh.' . "\n");
+        $this->expectOutputString("IdP metadata config not a URL for company ID {$this->companyid}, nothing to refresh.\n");
         $refreshtask->execute();
     }
 
     public function test_metadata_refresh_idpmetadata_notconfigured(): void {
-        set_config('idpmetadatarefresh', 1, 'auth_iomadsaml2');
-        set_config('idpmetadata', null, 'auth_iomadsaml2');
+        set_config("idpmetadatarefresh_{$this->companyid}", 1, 'auth_iomadsaml2');
+        set_config("idpmetadata_{$this->companyid}", null, 'auth_iomadsaml2');
 
         $refreshtask = new metadata_refresh();
 
-        $this->expectOutputString('IdP metadata not configured.' . "\n");
+        $this->expectOutputString("IdP metadata not configured for company ID {$this->companyid}.\n");
         self::assertFalse($refreshtask->execute());
     }
 

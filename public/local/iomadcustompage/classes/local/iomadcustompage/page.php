@@ -54,7 +54,7 @@ class page {
      * @param page_persistent $page The page persistent model.
      */
     public function __construct(page_persistent $page) {
-        $this->page_persistent = $page;
+        $this->pagepersistent = $page;
     }
 
     /**
@@ -63,7 +63,7 @@ class page {
      * @return page_persistent The page persistent.
      */
     final public function get_page_persistent(): page_persistent {
-        return $this->page_persistent;
+        return $this->pagepersistent;
     }
 
     /**
@@ -109,7 +109,7 @@ class page {
      * @return bool True if deletion was successful.
      */
     public function delete(): bool {
-        return page_helper::delete_page((int) $this->page_persistent->get('id'));
+        return page_helper::delete_page((int) $this->pagepersistent->get('id'));
     }
 
     /**
@@ -132,7 +132,7 @@ class page {
         }
 
         // Delegate to the model's swap method.
-        return $this->page_persistent->swap_item_sortthreads($id, $destid);
+        return $this->pagepersistent->swap_item_sortthreads($id, $destid);
     }
 
     /**

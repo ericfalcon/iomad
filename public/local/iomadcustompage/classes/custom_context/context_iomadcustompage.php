@@ -122,7 +122,7 @@ class context_iomadcustompage extends context {
                 } else {
                     // IOMAD.
                     $path = '/' . \SYSCONTEXTID;
-                    $companyid = iomad::get_my_companyid(context_system::instance());
+                    $companyid = iomad::get_my_companyid(\core\context\system::instance());
                     if ($companyid > 0) {
                         $companycontext = context_company::instance($companyid);
                         $path = $companycontext->path;
