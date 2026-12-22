@@ -593,36 +593,27 @@ function xmldb_auth_iomadoidc_upgrade($oldversion) {
  * Helper function to add unique constraint and remove duplicate tokens.
  *
  * Removes duplicate tokens, keeping the latest one for each (iomadoidcuniqid, tokenresource) pair.
- * Uses a temporary table to work around MySQL error 1093 and PostgreSQL parameter limits.
  */
 function upgrade_auth_iomadoidc_add_token_constraint(): void {
     global $DB;
 
     try {
-        $temptable = 'auth_iomadoidc_token_keep_ids';
-
-        // Step 1: Create a temporary table with the IDs to keep.
-        $sql = "CREATE TEMPORARY TABLE {" . $temptable . "} (id INT PRIMARY KEY)";
+        // Remove the duplicates.  The derived table is needed by MySQL, which cannot otherwise read the table it deletes from.
+        $sql = "DELETE FROM {auth_iomadoidc_token}
+                      WHERE id NOT IN (
+                            SELECT keepid
+                              FROM (SELECT MAX(id) AS keepid
+                                      FROM {auth_iomadoidc_token}
+                                  GROUP BY iomadoidcuniqid, tokenresource) keep)";
         $DB->execute($sql);
 
-        // Step 2: Insert the IDs to keep (latest token for each iomadoidcuniqid, tokenresource pair).
-        $sql = "INSERT INTO {" . $temptable . "} (id)
-                SELECT MAX(id) FROM {auth_iomadoidc_token}
-                GROUP BY iomadoidcuniqid, tokenresource";
-        $DB->execute($sql);
-
-        // Step 3: Delete duplicates not in the temporary table.
-        $sql = "DELETE FROM {auth_iomadoidc_token} WHERE id NOT IN (SELECT id FROM {" . $temptable . "})";
-        $DB->execute($sql);
-
-        // Step 4: Drop the temporary table (automatic on transaction end, but explicit for clarity).
-        $sql = "DROP TEMPORARY TABLE IF EXISTS {" . $temptable . "}";
-        $DB->execute($sql);
-
-        // Step 5: Add unique constraint on (iomadoidcuniqid, tokenresource) to prevent duplicate tokens.
-        // Use CREATE UNIQUE INDEX which works on both MySQL and PostgreSQL.
-        $sql = 'CREATE UNIQUE INDEX idx_iomadoidc_unique ON {auth_iomadoidc_token} (iomadoidcuniqid, tokenresource)';
-        $DB->execute($sql);
+        // Add the unique constraint on (iomadoidcuniqid, tokenresource) to prevent duplicate tokens.
+        $table = new xmldb_table('auth_iomadoidc_token');
+        $index = new xmldb_index('iomadoidcuniqid_tokenresource', XMLDB_INDEX_UNIQUE, ['iomadoidcuniqid', 'tokenresource']);
+        $dbman = $DB->get_manager();
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
     } catch (Exception $e) {
         unset($e);
     }
