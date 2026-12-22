@@ -36,7 +36,6 @@ use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\writer;
 use context_system;
 use context_user;
-use core_user;
 
 /**
  * Privacy Subsystem implementation for local_iomad.
@@ -67,7 +66,7 @@ class provider implements
                 'departmentid' => 'privacy:metadata:company_users:departmentid',
                 'suspended' => 'privacy:metadata:company_users:suspended',
             ],
-            'privacy:metadata:local_iomad_company_users'
+            'privacy:metadata:company_users'
         );
 
         $collection->add_database_table(
@@ -83,7 +82,7 @@ class provider implements
                 'issuedate' => 'privacy:metadata:companylicense_users:issuedate',
                 'groupid' => 'privacy:metadata:companylicense_users:groupid',
             ],
-            'privacy:metadata:local_iomad_company_license_users'
+            'privacy:metadata:companylicense_users'
         );
 
         $collection->add_database_table(
@@ -102,7 +101,7 @@ class provider implements
                 'licensename' => 'privacy:metadata:local_iomad_track:licensename',
                 'licenseallocated' => 'privacy:metadata:local_iomad_track:licenseallocated',
             ],
-            'privacy:metadata:local_iomad_tracks'
+            'privacy:metadata:local_iomad_track'
         );
 
         $collection->add_database_table(
@@ -126,10 +125,20 @@ class provider implements
                 'courseid' => 'privacy:metadata:local_email:courseid',
                 'userid' => 'privacy:metadata:local_email:userid',
                 'invoiceid' => 'privacy:metadata:local_email:invoiceid',
-                'classroomid' => 'privacy:metadata:local_email:senderid',
+                'senderid' => 'privacy:metadata:local_email:senderid',
                 'headers' => 'privacy:metadata:local_email:headers',
             ],
-            'privacy:metadata:local_iomad_emails'
+            'privacy:metadata:local_email'
+        );
+
+        $collection->add_database_table(
+            'local_iomad_company_transient_tokens',
+            [
+                'userid' => 'privacy:metadata:transient_tokens:userid',
+                'expires' => 'privacy:metadata:transient_tokens:expires',
+                'token' => 'privacy:metadata:transient_tokens:token',
+            ],
+            'privacy:metadata:transient_tokens'
         );
 
         return $collection;
@@ -223,7 +232,7 @@ class provider implements
                 if ($certinfos = $DB->get_records('local_iomad_track_certs', ['trackid' => $track->id])) {
                     foreach ($certinfos as $certinfo) {
                         // Export the track info.
-                        $trackout->certs[$cert->id] = $certinfo;
+                        $trackout->certs[$certinfo->id] = $certinfo;
                     }
                 }
             }
@@ -237,7 +246,7 @@ class provider implements
                      OR " . $DB->sql_like('headers', ':email');
         $params = ['userid' => $user->id,
                    'senderid' => $user->id,
-                   'email' => $user->email];
+                   'email' => '%' . $DB->sql_like_escape($user->email) . '%'];
         if ($emails = $DB->get_records_sql($emailsql, $params)) {
             $emailsout = (object) [];
             foreach ($emails as $id => $email) {
@@ -252,7 +261,7 @@ class provider implements
                 }
             }
             $emailsout->emails = $emails;
-            writer::with_context($context)->export_data([get_string('email', 'local_email')], $emailsout);
+            writer::with_context($context)->export_data([get_string('privacy:metadata:local_email', 'local_iomad')], $emailsout);
         }
     }
 
@@ -262,74 +271,13 @@ class provider implements
      * @param \context $context the context to delete in.
      */
     public static function delete_data_for_all_users_in_context(\context $context) {
-        global $CFG, $DB;
-
-        if (empty($context)) {
-            return;
-        }
-
         if (!$context instanceof context_user) {
             return;
         }
 
-        $DB->delete_records('local_iomad_company_users', ['userid' => $context->instanceid]);
-        $DB->set_field('local_iomad_company_license_users', 'userid', '-1', ['userid' => $context->instanceid]);
-
-        // Get the track records.
-        $trackrecs = $DB->get_records('local_iomad_tracks', ['userid' => $context->instanceid]);
-        foreach ($trackrecs as $trackrec) {
-            // Get the certs.
-            if ($certs = $DB->get_records('local_iomad_track_certs', ['trackid' => $trackrec->id])) {
-                // Delete the files.
-                require_once($CFG->libdir . '/filelib.php');
-                foreach ($certs as $cert) {
-                    continue;
-                    if ($file = $DB->get_record(
-                        'files',
-                        [
-                            'component' => 'local_iomad_track',
-                            'itemid' => $cert->trackid,
-                            'filename' => $cert->filename,
-                        ])) {
-                        $filedir1 = substr($file->contenthash, 0, 2);
-                        $filedir2 = substr($file->contenthash, 2, 2);
-                        $filepath = $CFG->dataroot . '/filedir/' .
-                                    $filedir1 . '/' . $filedir2 .
-                                    '/' . $file->contenthash;
-                        fulldelete($filepath);
-                    }
-                }
-                $DB->delete_records('local_iomad_track_certs', ['id' => $cert->id]);
-                $DB->delete_records(
-                    'files',
-                    [
-                        'component' => 'local_iomad',
-                        'area' => 'certificate_issue',
-                        'contextid' => $context->instanceid,
-                    ]
-                );
-            }
-
-            // Delete the track record.
-            $DB->delete_records('local_iomad_tracks', ['id' => $trackrec->id]);
-        }
-
-        // Get the user from the context.
-        $user = core_user::get_user($context->instanceid);
-
-        // Get any received, sent or cc'd emails.
-        $emailsql = "SELECT * FROM {local_iomad_emails}
-                     WHERE userid = :userid
-                     OR senderid = :senderid
-                     OR " . $DB->sql_like('headers', ':email');
-        $params = ['userid' => $user->id,
-                   'senderid' => $user->id,
-                   'email' => '%' . $user->email . '%'];
-        if ($emails = $DB->get_records_sql($emailsql, $params)) {
-            foreach ($emails as $email) {
-                $DB->delete_records('local_iomad_emails', ['id' => $email->id]);
-            }
-        }
+        self::delete_user_companies($context->instanceid);
+        self::delete_user_tracks($context->instanceid);
+        self::delete_user_emails($context->instanceid);
     }
 
     /**
@@ -338,72 +286,14 @@ class provider implements
      * @param approved_contextlist $contextlist a list of contexts approved for deletion.
      */
     public static function delete_data_for_user(approved_contextlist $contextlist) {
-        global $CFG, $DB;
-
         if (empty($contextlist->count())) {
             return;
         }
 
         $userid = $contextlist->get_user()->id;
-        $usercontext = context_user::instance($user->id);
-        $DB->delete_records('local_iomad_company_users', ['userid' => $userid]);
-        $DB->set_field('local_iomad_company_license_users', 'userid', '-1', ['userid' => $userid]);
-
-        // Get the track records.
-        $trackrecs = $DB->get_records('local_iomad_tracks', ['userid' => $userid]);
-        foreach ($trackrecs as $trackrec) {
-            // Get the certs.
-            if ($certs = $DB->get_records('local_iomad_track_certs', ['trackid' => $trackrec->id])) {
-                // Delete the files.
-                require_once($CFG->libdir . '/filelib.php');
-                foreach ($certs as $cert) {
-                    continue;
-                    if ($file = $DB->get_record(
-                        'files',
-                        [
-                            'component' => 'local_iomad',
-                            'itemid' => $cert->trackid,
-                            'filename' => $cert->filename,
-                        ])) {
-                        $filedir1 = substr($file->contenthash, 0, 2);
-                        $filedir2 = substr($file->contenthash, 2, 2);
-                        $filepath = $CFG->dataroot . '/filedir/' .
-                                    $filedir1 . '/' . $filedir2 .
-                                    '/' . $file->contenthash;
-                        fulldelete($filepath);
-                    }
-                }
-                $DB->delete_records('local_iomad_track_certs', ['id' => $cert->id]);
-                $DB->delete_records(
-                    'files',
-                    [
-                        'component' => 'local_iomad',
-                        'area' => 'certificate_issue',
-                        'contextid' => $usercontext->id,
-                    ]
-                );
-            }
-
-            // Delete the track record.
-            $DB->delete_records('local_iomad_tracks', ['id' => $trackrec->id]);
-        }
-
-        // Get the user from the context.
-        $user = core_user::get_user($userid);
-
-        // Get any received, sent or cc'd emails.
-        $emailsql = "SELECT * FROM {local_iomad_emails}
-                     WHERE userid = :userid
-                     OR senderid = :senderid
-                     OR " . $DB->sql_like('headers', ':email');
-        $params = ['userid' => $user->id,
-                   'senderid' => $user->id,
-                   'email' => '%' . $user->email . '%'];
-        if ($emails = $DB->get_records_sql($emailsql, $params)) {
-            foreach ($emails as $email) {
-                $DB->delete_records('local_iomad_emails', ['id' => $email->id]);
-            }
-        }
+        self::delete_user_companies($userid);
+        self::delete_user_tracks($userid);
+        self::delete_user_emails($userid);
     }
 
     /**
@@ -419,7 +309,7 @@ class provider implements
         }
 
         $params = [
-            'userid' => $context->id,
+            'contextid' => $context->id,
             'contextuser' => CONTEXT_USER,
         ];
 
@@ -457,85 +347,71 @@ class provider implements
      * @param approved_userlist $userlist The approved context and user information to delete information for.
      */
     public static function delete_data_for_users(approved_userlist $userlist) {
-        global $CFG, $DB;
-
         $context = $userlist->get_context();
 
         if (!$context instanceof context_user) {
             return;
         }
 
-        $userids = $userlist->get_userids();
-        list($usersql, $params) = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
-        $select = "userid {$usersql}";
+        foreach ($userlist->get_userids() as $userid) {
+            self::delete_user_companies($userid);
+            self::delete_user_tracks($userid);
+            self::delete_user_emails($userid);
+        }
+    }
 
-        $DB->delete_records_select('local_iomad_company_users', "userid {$usersql}", $params);
-        $DB->set_field_select(
-            'local_iomad_company_license_users',
-            'userid',
-            '-1',
-            "userid {$usersql}",
-            $params
-        );
+    /**
+     * Remove a user from their companies and anonymise their license allocations.
+     *
+     * @param int $userid
+     */
+    private static function delete_user_companies(int $userid): void {
+        global $DB;
 
-        // Get the track records.
-        $trackrecs = $DB->get_records_select('local_iomad_tracks', "users {$usersql}", $params);
-        foreach ($trackrecs as $trackrec) {
-            $usercontext = context_user::instance($trackrec->userid);
-            // Get the certs.
-            if ($certs = $DB->get_records('local_iomad_track_certs', ['trackid' => $trackrec->id])) {
-                // Delete the files.
-                require_once($CFG->libdir . '/filelib.php');
-                foreach ($certs as $cert) {
-                    continue;
-                    if ($file = $DB->get_record(
-                        'files',
-                        [
-                            'component' => 'local_iomad',
-                            'itemid' => $cert->trackid,
-                            'filename' => $cert->filename,
-                        ])) {
-                        $filedir1 = substr($file->contenthash, 0, 2);
-                        $filedir2 = substr($file->contenthash, 2, 2);
-                        $filepath = $CFG->dataroot . '/filedir/' .
-                                    $filedir1 . '/' . $filedir2 .
-                                    '/' . $file->contenthash;
-                        fulldelete($filepath);
-                    }
-                }
-                $DB->delete_records('local_iomad_track_certs', ['id' => $cert->id]);
-                $DB->delete_records(
-                    'files',
-                    [
-                        'component' => 'local_iomad',
-                        'area' => 'certificate_issue',
-                        'contextid' => $usercontext->id,
-                    ]
-                );
+        $DB->delete_records('local_iomad_company_users', ['userid' => $userid]);
+        $DB->delete_records('local_iomad_company_transient_tokens', ['userid' => $userid]);
+        // The allocation is kept, as it counts as a used license slot.
+        $DB->set_field('local_iomad_company_license_users', 'userid', -1, ['userid' => $userid]);
+    }
+
+    /**
+     * Delete all of the completion records of a user, along with the stored certificates.
+     *
+     * @param int $userid
+     */
+    private static function delete_user_tracks(int $userid): void {
+        global $DB;
+
+        $fs = get_file_storage();
+        $usercontext = context_user::instance($userid, IGNORE_MISSING);
+
+        $trackids = $DB->get_fieldset_select('local_iomad_tracks', 'id', 'userid = :userid', ['userid' => $userid]);
+        foreach ($trackids as $trackid) {
+            if ($usercontext) {
+                $fs->delete_area_files($usercontext->id, 'local_iomad', 'certificate_issue', $trackid);
             }
+            $DB->delete_records('local_iomad_track_certs', ['trackid' => $trackid]);
+        }
+        $DB->delete_records('local_iomad_tracks', ['userid' => $userid]);
+    }
 
-            // Delete the track record.
-            $DB->delete_records('local_iomad_tracks', ['id' => $trackrec->id]);
+    /**
+     * Delete all of the emails received by, sent by or copied to a user.
+     *
+     * @param int $userid
+     */
+    private static function delete_user_emails(int $userid): void {
+        global $DB;
+
+        $select = 'userid = :userid OR senderid = :senderid';
+        $params = ['userid' => $userid, 'senderid' => $userid];
+
+        $email = $DB->get_field('user', 'email', ['id' => $userid]);
+        if (!empty($email)) {
+            $select .= ' OR ' . $DB->sql_like('headers', ':email');
+            $params['email'] = '%' . $DB->sql_like_escape($email) . '%';
         }
 
-        // Deal with emails.
-        foreach ($userids as $userid) {
-            // Get the user from the context.
-            $user = core_user::get_user($userid);
-
-            // Get any received, sent or cc'd emails.
-            $emailsql = "SELECT * FROM {local_iomad_emails}
-                        WHERE userid = :userid
-                        OR senderid = :senderid
-                        OR " . $DB->sql_like('headers', ':email');
-            $params = ['userid' => $user->id,
-                    'senderid' => $user->id,
-                    'email' => '%' . $user->email . '%'];
-            if ($emails = $DB->get_records_sql($emailsql, $params)) {
-                foreach ($emails as $email) {
-                    $DB->delete_records('local_iomad_emails', ['id' => $email->id]);
-                }
-            }
-        }
+        $DB->delete_records_select('local_iomad_emails', $select, $params);
     }
 }
