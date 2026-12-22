@@ -3231,5 +3231,24 @@ function xmldb_local_iomad_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026071000, 'local', 'iomad');
     }
 
+    if ($oldversion < 2026110352) {
+
+        // The template list reads its titles from tool_customlang, so reload it
+        // to pick up the bundled French strings.
+        require_once($CFG->dirroot . '/' . $CFG->admin . '/tool/customlang/locallib.php');
+
+        core_php_time_limit::raise(HOURSECS);
+        raise_memory_limit(MEMORY_EXTRA);
+        $stringmanager = get_string_manager();
+        foreach (array_keys($stringmanager->get_list_of_translations(true)) as $lang) {
+            if (in_array('fr', $stringmanager->get_language_dependencies($lang))) {
+                tool_customlang_utils::checkout($lang);
+            }
+        }
+
+        // Iomad savepoint reached.
+        upgrade_plugin_savepoint(true, 2026110352, 'local', 'iomad');
+    }
+
     return $result;
 }
