@@ -48,7 +48,8 @@ final class user_extractor_test extends \advanced_testcase {
         $data->forceunique = $unique;
         $data->signup = false;
         $data->visible = '0';
-        $data->categoryid = '0';
+        // IOMAD only returns fields which belong to an existing category.
+        $data->categoryid = $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category ' . $shortname])->id;
 
         $DB->insert_record('user_info_field', $data);
 
