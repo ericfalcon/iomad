@@ -32,7 +32,20 @@ class auth_iomadsaml2_test extends \advanced_testcase {
      * Set up
      */
     public function setUp(): void {
+        global $DB, $SESSION;
+
         $this->resetAfterTest();
+
+        // IOMAD resolves the IdPs and the settings from the company of the login page.
+        $companyid = $DB->insert_record('company', (object) [
+            'name' => 'Test company',
+            'shortname' => 'testcompany',
+            'code' => '',
+            'city' => 'Perth',
+            'country' => 'AU',
+        ]);
+        \company::initialise_departments($companyid);
+        $SESSION->currenteditingcompany = $companyid;
     }
 
     /**
@@ -44,6 +57,7 @@ class auth_iomadsaml2_test extends \advanced_testcase {
         parent::tearDown();
         unset($SESSION->notifications);
         unset($SESSION->saml);
+        unset($SESSION->currenteditingcompany);
         unset($_GET['saml']);
     }
 
@@ -70,7 +84,8 @@ class auth_iomadsaml2_test extends \advanced_testcase {
         $data->forceunique = $unique;
         $data->signup = false;
         $data->visible = '0';
-        $data->categoryid = '0';
+        // IOMAD only returns fields which belong to an existing category.
+        $data->categoryid = $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category ' . $shortname])->id;
 
         $DB->insert_record('user_info_field', $data);
 
@@ -1174,7 +1189,8 @@ class auth_iomadsaml2_test extends \advanced_testcase {
         $pid = $DB->insert_record('user_info_field', [
             'shortname'  => $fieldname,
             'name'       => 'Test Field',
-            'categoryid' => 1,
+            // IOMAD only returns fields which belong to an existing category.
+            'categoryid' => $this->getDataGenerator()->create_custom_profile_field_category(['name' => 'Category'])->id,
             'datatype'   => 'text'
         ]);
 

@@ -34,19 +34,39 @@
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
-require_once($CFG->dirroot . '/mod/assign/tests/base_test.php');
+require_once($CFG->dirroot . '/mod/assign/tests/generator.php');
 
 /**
  * Class assign_test
  */
-class tool_iomadmerge_assign_testcase extends mod_assign_base_testcase {
+class tool_iomadmerge_assign_testcase extends advanced_testcase {
+
+    // Use the generator helper.
+    use mod_assign_test_generator;
+
+    /** @var stdClass Course holding the assignments. */
+    protected $course;
+
+    /** @var stdClass Teacher grading the assignments. */
+    protected $teacher;
+
+    /** @var stdClass[] Students enrolled in the course. */
+    protected $students = [];
+
     /**
-     *
+     * Create a course with a teacher and two students.
      */
     public function setUp(): void {
         global $CFG;
         require_once("$CFG->dirroot/admin/tool/iomadmerge/lib/iomadmergetool.php");
         parent::setUp();
+        $this->resetAfterTest(true);
+
+        $this->course = $this->getDataGenerator()->create_course();
+        $this->teacher = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+        for ($i = 0; $i < 2; $i++) {
+            $this->students[] = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        }
     }
 
     /**
@@ -58,10 +78,8 @@ class tool_iomadmerge_assign_testcase extends mod_assign_base_testcase {
     public function test_mergenonconflictingassigngrades() {
         global $DB;
 
-        $this->setUser($this->editingteachers[0]);
-        $assign = $this->create_instance();
-
-        $this->setUser($this->teachers[0]);
+        $this->setUser($this->teacher);
+        $assign = $this->create_instance($this->course);
 
         // Give a grade to student 1.
         $data = new stdClass();
