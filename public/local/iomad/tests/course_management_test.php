@@ -170,6 +170,8 @@ final class course_management_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
+        // The enrolment is tracked by an external observer, which waits for the end of the transactions.
+        $this->preventResetByRollback();
         $generator = $this->getDataGenerator()->get_plugin_generator('local_iomad');
 
         // Create company.

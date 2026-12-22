@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace factor_sms\privacy;
+
+use core_privacy\local\metadata\null_provider;
+
 /**
- * Privacy Subsystem implementation for tool_iomadmerge.
+ * Privacy provider.
  *
- * @package    tool_iomadmerge
- * @copyright  2018 Nicolas Dunand
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package     factor_sms
+ * @author      Peter Burnett <peterburnett@catalyst-au.net>
+ * @copyright   Catalyst IT
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
-namespace tool_iomadmerge\privacy;
-
-defined('MOODLE_INTERNAL') || die();
-
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements null_provider {
 
     /**
      * Get the language string identifier with the component's language
@@ -34,7 +34,7 @@ class provider implements \core_privacy\local\metadata\null_provider {
      *
      * @return  string
      */
-    public static function get_reason() : string {
+    public static function get_reason(): string {
         return 'privacy:metadata';
     }
 }
