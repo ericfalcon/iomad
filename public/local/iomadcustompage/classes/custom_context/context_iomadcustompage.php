@@ -32,6 +32,9 @@ require_once $CFG->dirroot . "/local/iomadcustompage/lib.php";
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class context_iomadcustompage extends context {
+    /** @var int numeric context level value matching CONTEXT_CUSTOMPAGE */
+    public const LEVEL = 75;
+
     /**
      * Please use context_iomadcustompage::instance($pageid) if you need the instance of context.
      * Alternatively if you know only the context id use context::instance_by_id($contextid)
@@ -44,6 +47,15 @@ class context_iomadcustompage extends context {
         if ($record->contextlevel != \CONTEXT_CUSTOMPAGE) {
             throw new coding_exception('Invalid $record->contextlevel in context_iomadcustompage constructor.');
         }
+    }
+
+    /**
+     * Returns short context name.
+     *
+     * @return string
+     */
+    public static function get_short_name(): string {
+        return 'iomadcustompage';
     }
 
     /**
@@ -103,7 +115,7 @@ class context_iomadcustompage extends context {
     /**
      * Returns iomadcustompage context instance.
      *
-     * @param int $pageid id from {iomadcustompages} table
+     * @param int $pageid id from {local_iomadcustompages} table
      * @param int $strictness
      * @return context_iomadcustompage context instance
      */
