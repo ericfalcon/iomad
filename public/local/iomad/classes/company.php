@@ -772,10 +772,11 @@ class company {
             $SESSION->currenteditingcompany > 0) {
             return new company($SESSION->currenteditingcompany);
         } else {
-            if ($companies = $DB->get_records_sql("SELECT DISTINCT companyid,lastused
+            if ($companies = $DB->get_records_sql("SELECT companyid, MAX(COALESCE(lastused, 0)) AS latest
                                                    FROM {local_iomad_company_users}
                                                    WHERE userid = :userid
-                                                   ORDER BY lastused, companyid DESC",
+                                                   GROUP BY companyid
+                                                   ORDER BY latest DESC, companyid DESC",
                                                   ['userid' => $userid])) {
                 $company = array_shift($companies);
                 return new company($company->companyid);
@@ -3544,6 +3545,8 @@ class company {
                 $departments = $company->get_userlevel($USER);
                 $departmentids = array_keys($departments);
             }
+        } else {
+            $departmentids = [$departmentid];
         }
         $users = [];
         foreach ($departmentids as $departmentid) {
@@ -3659,8 +3662,8 @@ class company {
     public static function get_my_users_list(int $companyid=0, int $departmentid=0): string {
         global $USER;
 
-        if (empty($companyid)) {
-            return [];
+        if ($companyid <= 0) {
+            return '';
         }
         $userlist = self::get_my_users($companyid, $departmentid);
         $users = [];
