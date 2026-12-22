@@ -24,7 +24,7 @@
  */
 
 $string['brokencompletions'] = 'Number of records with broken completion information : {$a}';
-$string['brokendetail'] = 'IDs: {$a}';
+$string['brokendetails'] = 'IDs: {$a}';
 $string['brokenlicenses'] = 'Number of records with broken license information : {$a}';
 $string['brokensummary'] = 'Remaining = {$a} broken records.';
 $string['checklearningrecordstask'] = 'Check learning records adhoc task';
