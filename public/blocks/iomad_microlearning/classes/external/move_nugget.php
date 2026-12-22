@@ -17,12 +17,13 @@
 namespace block_iomad_microlearning\external;
 
 use block_iomad_microlearning\microlearning;
+use core\exception\moodle_exception;
 use core_external\external_function_parameters;
-use core_external\external_single_structure;
 use core_external\external_api;
 use core_external\external_value;
 use local_iomad\custom_context\context_company;
 use local_iomad\iomad;
+use moodle_url;
 
 /**
  * Implementation of web service block_iomad_microlearning_move_nugget
@@ -42,8 +43,8 @@ class move_nugget extends external_api {
         return new external_function_parameters([
             'nuggetid' => new external_value(PARAM_INT, 'Nugget ID'),
             'threadid' => new external_value(PARAM_INT, 'Thread ID'),
-            'direction' => new external_value(PARAM_INT, 'Direction'),
-            'companyid' => new external_value(PARAM_INT, 'Company ID'),
+            'direction' => new external_value(PARAM_ALPHA, 'Direction, up or down'),
+            'companyid' => new external_value(PARAM_INT, 'Company ID, or 0 for the company of the thread', VALUE_DEFAULT, 0),
         ]);
     }
 
@@ -55,7 +56,9 @@ class move_nugget extends external_api {
      * @param mixed $direction
      * @param mixed $companyid
      */
-    public static function execute($nuggetid, $threadid, $direction, $companyid) {
+    public static function execute($nuggetid, $threadid, $direction, $companyid = 0) {
+        global $CFG, $DB;
+
         // Parameter validation.
         [
             'nuggetid' => $nuggetid,
@@ -72,6 +75,11 @@ class move_nugget extends external_api {
             ]
         );
 
+        // Use the company of the thread by default.
+        if (empty($companyid)) {
+            $companyid = $DB->get_field('block_iomad_microlearning_threads', 'companyid', ['id' => $threadid], MUST_EXIST);
+        }
+
         // From web services we don't call require_login(), but rather validate_context.
         $context = context_company::instance($companyid);
         self::validate_context($context);
@@ -85,8 +93,9 @@ class move_nugget extends external_api {
              FROM {block_iomad_microlearning_nuggets} n
              JOIN {block_iomad_microlearning_threads} t ON (n.threadid = t.id)
              WHERE n.id = :nuggetid
+             AND t.id = :threadid
              AND t.companyid = :companyid",
-             ['nuggetid' => $nuggetid, 'companyid' => $companyid])) {
+             ['nuggetid' => $nuggetid, 'threadid' => $threadid, 'companyid' => $companyid])) {
             $returnurl = new moodle_url($CFG->wwwroot . '/blocks/iomad_microlearning/nuggets.php');
             throw new moodle_exception(
                 'nopermissions',
@@ -112,9 +121,9 @@ class move_nugget extends external_api {
     /**
      * Describe the return structure for block_iomad_microlearning_move_nugget
      *
-     * @return external_single_structure
+     * @return external_value
      */
-    public static function execute_returns(): external_single_structure {
+    public static function execute_returns(): external_value {
         return new external_value(PARAM_BOOL, 'Success or failure');
     }
 }
