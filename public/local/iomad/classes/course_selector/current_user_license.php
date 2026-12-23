@@ -68,7 +68,7 @@ class current_user_license extends company_base {
         $params['userid'] = $this->user->id;
         $params['licenseid'] = $this->licenseid;
 
-        $fields      = 'SELECT clu.id, c.fullname ';
+        $fields      = 'SELECT clu.id, c.fullname, c.shortname ';
         $countfields = 'SELECT COUNT(clu.id)';
 
         $sql = " FROM {course} c

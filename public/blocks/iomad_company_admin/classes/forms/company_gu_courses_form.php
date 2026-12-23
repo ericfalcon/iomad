@@ -68,7 +68,7 @@ class company_gu_courses_form extends company_moodleform {
         $this->context = $context;
         $this->selectedcourse = $selectedcourse;
 
-        $this->courses = $this->company->get_menu_courses(true, false, true);
+        $this->courses = self::add_course_shortnames($this->company->get_menu_courses(true, false, true));
         parent::__construct($actionurl);
     }
 
