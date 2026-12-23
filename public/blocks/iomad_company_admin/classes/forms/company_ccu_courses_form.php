@@ -72,7 +72,7 @@ class company_ccu_courses_form extends company_moodleform {
         $this->context = $context;
         $this->departmentid = $departmentid;
         $this->selectedcourses = $selectedcourses;
-        $this->companycourses = $this->company->get_menu_courses(true, true);
+        $this->companycourses = self::add_course_shortnames($this->company->get_menu_courses(true, true));
         unset($this->companycourses[0]);
         if (!empty($this->companycourses) && count($this->companycourses) > 1) {
             $this->companycourses[0] = get_string('all');
