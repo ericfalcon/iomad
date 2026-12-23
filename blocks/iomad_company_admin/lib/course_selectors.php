@@ -1058,7 +1058,8 @@ class current_user_license_course_selector extends company_course_selector_base 
         $params['userid'] = $this->user->id;
         $params['licenseid'] = $this->licenseid;
 
-        $fields      = 'SELECT clu.id, ' . $this->required_fields_sql('c');
+        // The id is the one of the allocated license. Do not add the id of the course, which would replace it.
+        $fields      = 'SELECT clu.id, c.fullname, c.shortname ';
         $countfields = 'SELECT COUNT(clu.id)';
 
         $sql = " FROM {course} c,
