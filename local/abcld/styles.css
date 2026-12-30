@@ -1,0 +1,23 @@
+/* ABC Learning Design storyboard. Colours follow one hue per learning type. */
+.local-abcld .abcld-type-acquisition { background: #cfe3f7; border-left-color: #2b6cb0; }
+.local-abcld .abcld-type-collaboration { background: #d9f0d2; border-left-color: #2f855a; }
+.local-abcld .abcld-type-discussion { background: #fde4c8; border-left-color: #c05621; }
+.local-abcld .abcld-type-investigation { background: #e6d9f5; border-left-color: #6b46c1; }
+.local-abcld .abcld-type-practice { background: #fbd5d5; border-left-color: #c53030; }
+.local-abcld .abcld-type-production { background: #fff3b8; border-left-color: #b7791f; }
+
+.local-abcld .abcld-board { overflow-x: auto; padding-bottom: 1rem; }
+.local-abcld .abcld-week { min-width: 220px; max-width: 260px; flex: 0 0 auto; }
+.local-abcld .abcld-week-title { font-size: 1rem; }
+.local-abcld .abcld-card,
+.local-abcld .abcld-legend-item { border-left: 6px solid; border-radius: 4px; padding: .5rem .75rem; color: #1a202c; }
+.local-abcld .abcld-card-type { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; }
+.local-abcld .abcld-card-title { font-weight: 600; }
+.local-abcld .abcld-card-desc { font-size: .85rem; white-space: pre-line; }
+.local-abcld .abcld-card-actions { font-size: .8rem; margin-top: .25rem; }
+.local-abcld .abcld-legend-stat { font-size: .8rem; margin-left: .5rem; }
+
+.local-abcld .abcld-chart-label { width: 6rem; }
+.local-abcld .abcld-chart-total { width: 4rem; text-align: right; }
+.local-abcld .abcld-chart-bar { height: 1.5rem; border-radius: 3px; overflow: hidden; }
+.local-abcld .abcld-chart-bar > div { border-left-width: 0; }

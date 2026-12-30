@@ -1,0 +1,71 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+
+/**
+ * English strings for local_abcld.
+ *
+ * @package    local_abcld
+ * @copyright  2026 Eric Falcon
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['abcld:manage'] = 'Edit the ABC Learning Design storyboard';
+$string['abcld:view'] = 'View the ABC Learning Design storyboard';
+$string['addcard'] = 'Add a learning activity';
+$string['addweek'] = 'Add a week';
+$string['carddeleted'] = 'Learning activity deleted.';
+$string['carddescription'] = 'Description';
+$string['cardduration'] = 'Student learning time (minutes)';
+$string['cardduration_help'] = 'Estimated time a student spends on this activity, in minutes.';
+$string['cardsaved'] = 'Learning activity saved.';
+$string['cardtitle'] = 'Title';
+$string['cardtype'] = 'Learning type';
+$string['cardtype_help'] = 'Choose the ABC Learning Design learning type that best describes what the student does: acquisition, collaboration, discussion, investigation, practice or production.';
+$string['cardweek'] = 'Week';
+$string['chart'] = 'Type-timeline';
+$string['charthelp'] = 'Student learning time per week, split by learning type';
+$string['confirmdelete'] = 'Delete the learning activity "{$a}"?';
+$string['editcard'] = 'Edit learning activity';
+$string['emptyweek'] = 'No activity yet.';
+$string['generate'] = 'Generate the course';
+$string['generatehelp'] = 'Create one course section per week and one hidden activity per card (Page for acquisition and investigation, Forum for collaboration and discussion, Assignment for practice and production). Cards already generated are skipped, so you can run this again after adding cards.';
+$string['generated'] = '{$a->created} activities created, {$a->skipped} skipped, {$a->failed} failed.';
+$string['generatefailed'] = 'Could not create "{$a->title}": {$a->error}';
+$string['generateconfirm'] = 'Generate the course sections and hidden activities from this storyboard?';
+$string['intro'] = 'Storyboard your course with the ABC Learning Design method: place learning activities on the weeks of your course, using the six learning types.';
+$string['invalidduration'] = 'Enter a duration between 0 and 10080 minutes.';
+$string['invalidtype'] = 'Invalid learning type.';
+$string['invalidweek'] = 'Enter a week between 1 and 100.';
+$string['minutes'] = 'min';
+$string['nocards'] = 'This storyboard is empty. Start by adding the learning activities of your course.';
+$string['pluginname'] = 'ABC Learning Design';
+$string['privacy:metadata'] = 'The ABC Learning Design plugin stores course design data only and no personal data.';
+$string['type_acquisition'] = 'Acquisition';
+$string['type_acquisition_desc'] = 'Learning by reading, watching and listening.';
+$string['type_collaboration'] = 'Collaboration';
+$string['type_collaboration_desc'] = 'Learning by working with others to produce something together.';
+$string['type_discussion'] = 'Discussion';
+$string['type_discussion_desc'] = 'Learning through questioning, debating and exchanging ideas.';
+$string['type_investigation'] = 'Investigation';
+$string['type_investigation_desc'] = 'Learning by exploring, analysing and evaluating resources.';
+$string['type_practice'] = 'Practice';
+$string['type_practice_desc'] = 'Learning by doing, applying knowledge in a specific context.';
+$string['type_production'] = 'Production';
+$string['type_production_desc'] = 'Learning by creating an artefact such as a report, design or presentation.';
+$string['weeknumber'] = 'Week {$a}';

@@ -1,0 +1,105 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_abcld/storyboard
+
+    ABC Learning Design storyboard: type legend, cards by week, type-timeline chart.
+
+    Example context (json):
+    {
+        "canmanage": true,
+        "hascards": true,
+        "totalminutes": 90,
+        "totalhours": 1.5,
+        "addurl": "#",
+        "generateurl": "#",
+        "addweekurl": "#",
+        "legend": [{"key": "acquisition", "name": "Acquisition", "description": "Reading, watching, listening", "minutes": 60, "percent": 67}],
+        "weeks": [{"number": 1, "label": "Week 1", "totalminutes": 90, "addurl": "#", "hascards": true,
+            "cards": [{"id": 1, "title": "Watch the intro video", "description": "10 min video", "hasdescription": true,
+                "type": "acquisition", "typename": "Acquisition", "duration": 60, "editurl": "#", "deleteurl": "#"}]}],
+        "chart": [{"label": "Week 1", "totalminutes": 90, "width": 100,
+            "segments": [{"type": "acquisition", "title": "Acquisition: 60 min", "grow": 60}]}]
+    }
+}}
+<div class="local-abcld">
+    <div class="abcld-legend d-flex flex-wrap mb-3">
+        {{#legend}}
+        <div class="abcld-legend-item abcld-type-{{key}} mr-2 mb-2" title="{{description}}">
+            <strong>{{name}}</strong>
+            <span class="abcld-legend-stat">{{minutes}} {{#str}} minutes, local_abcld {{/str}} · {{percent}}%</span>
+        </div>
+        {{/legend}}
+    </div>
+
+    {{#canmanage}}
+    <p>
+        <a class="btn btn-primary" href="{{addurl}}">{{#str}} addcard, local_abcld {{/str}}</a>
+        {{#hascards}}<a class="btn btn-secondary" href="{{generateurl}}">{{#str}} generate, local_abcld {{/str}}</a>{{/hascards}}
+    </p>
+    {{/canmanage}}
+
+    {{^hascards}}
+    <div class="alert alert-info">{{#str}} nocards, local_abcld {{/str}}</div>
+    {{/hascards}}
+
+    <div class="abcld-board d-flex flex-nowrap">
+        {{#weeks}}
+        <div class="abcld-week mr-3">
+            <h4 class="abcld-week-title">{{label}} <small class="text-muted">{{totalminutes}} {{#str}} minutes, local_abcld {{/str}}</small></h4>
+            {{#cards}}
+            <div class="abcld-card abcld-type-{{type}} mb-2">
+                <div class="abcld-card-type">{{typename}} · {{duration}} {{#str}} minutes, local_abcld {{/str}}</div>
+                <div class="abcld-card-title">{{title}}</div>
+                {{#hasdescription}}<div class="abcld-card-desc">{{description}}</div>{{/hasdescription}}
+                {{#canmanage}}
+                <div class="abcld-card-actions">
+                    <a href="{{editurl}}">{{#str}} edit, core {{/str}}</a> ·
+                    <a href="{{deleteurl}}">{{#str}} delete, core {{/str}}</a>
+                </div>
+                {{/canmanage}}
+            </div>
+            {{/cards}}
+            {{^hascards}}<p class="text-muted small">{{#str}} emptyweek, local_abcld {{/str}}</p>{{/hascards}}
+            {{#canmanage}}<a class="btn btn-sm btn-secondary" href="{{addurl}}">+ {{#str}} addcard, local_abcld {{/str}}</a>{{/canmanage}}
+        </div>
+        {{/weeks}}
+        {{#canmanage}}
+        <div class="abcld-week">
+            <a class="btn btn-outline-secondary" href="{{addweekurl}}">+ {{#str}} addweek, local_abcld {{/str}}</a>
+        </div>
+        {{/canmanage}}
+    </div>
+
+    {{#hascards}}
+    <h3 class="mt-4">{{#str}} chart, local_abcld {{/str}}</h3>
+    <p class="text-muted">{{#str}} charthelp, local_abcld {{/str}} ({{totalhours}} h)</p>
+    <div class="abcld-chart">
+        {{#chart}}
+        <div class="abcld-chart-row d-flex align-items-center mb-1">
+            <div class="abcld-chart-label">{{label}}</div>
+            <div class="abcld-chart-track flex-grow-1">
+                <div class="abcld-chart-bar d-flex" style="width: {{width}}%">
+                    {{#segments}}<div class="abcld-type-{{type}}" style="flex: {{grow}} 1 0" title="{{title}}"></div>{{/segments}}
+                </div>
+            </div>
+            <div class="abcld-chart-total">{{totalminutes}}</div>
+        </div>
+        {{/chart}}
+    </div>
+    {{/hascards}}
+</div>
