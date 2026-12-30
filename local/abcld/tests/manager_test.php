@@ -125,4 +125,70 @@ final class manager_test extends \advanced_testcase {
 
         $this->assertSame([], checker::check([], 60));
     }
+
+    /**
+     * An exported scenario can be read back, and importing twice does not duplicate cards.
+     *
+     * @covers \local_abcld\interchange
+     */
+    public function test_export_import_round_trip(): void {
+        $this->resetAfterTest();
+        $source = manager::get_design($this->getDataGenerator()->create_course());
+        manager::save_card($source->id, (object) [
+            'title' => '=Danger; "quoted"', 'type' => 'practice', 'modality' => 'inperson', 'duration' => 25,
+            'week' => 2, 'objective' => "Line 1\nLine 2"]);
+        $cards = manager::get_cards($source->id);
+
+        foreach (['to_json', 'to_csv'] as $method) {
+            $content = $method === 'to_json'
+                ? interchange::to_json('T', $cards, [2 => 'Practise'], true)
+                : interchange::to_csv($cards, [2 => 'Practise'], true);
+            $parsed = interchange::parse($content);
+            $this->assertCount(1, $parsed['cards']);
+            $card = $parsed['cards'][0];
+            $this->assertSame('=Danger; "quoted"', $card->title);
+            $this->assertSame('practice', $card->type);
+            $this->assertSame('inperson', $card->modality);
+            $this->assertSame(25, $card->duration);
+            $this->assertSame("Line 1\nLine 2", $card->objective);
+            $this->assertSame(['Practise'], array_values($parsed['units']));
+        }
+
+        $target = manager::get_design($this->getDataGenerator()->create_course());
+        $parsed = interchange::parse(interchange::to_json('T', $cards, [2 => 'Practise'], true));
+        $this->assertEquals(1, manager::import($target, $parsed, false)['added']);
+        $this->assertEquals(1, manager::import($target, $parsed, false)['skipped']);
+        $this->assertCount(1, manager::get_cards($target->id));
+    }
+
+    /**
+     * A spreadsheet without a title column is refused.
+     *
+     * @covers \local_abcld\interchange
+     */
+    public function test_import_without_title_column(): void {
+        $this->resetAfterTest();
+        $this->expectException(\moodle_exception::class);
+        interchange::parse("a;b\n1;2\n");
+    }
+
+    /**
+     * Unnamed columns keep their position and stay unnamed after a round trip.
+     *
+     * @covers \local_abcld\interchange
+     */
+    public function test_round_trip_unnamed_columns(): void {
+        $this->resetAfterTest();
+        $design = manager::get_design($this->getDataGenerator()->create_course());
+        foreach ([1, 3] as $week) {
+            manager::save_card($design->id, (object) [
+                'title' => 'w' . $week, 'type' => 'practice', 'duration' => 5, 'week' => $week]);
+        }
+        $cards = manager::get_cards($design->id);
+        foreach ([interchange::to_json('T', $cards, [], false), interchange::to_csv($cards, [], false)] as $content) {
+            $parsed = interchange::parse($content);
+            $this->assertSame([1, 3], array_column(array_map(fn($c) => (array) $c, $parsed['cards']), 'week'));
+            $this->assertSame([], $parsed['units']);
+        }
+    }
 }

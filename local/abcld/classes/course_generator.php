@@ -64,6 +64,15 @@ class course_generator {
         }, $cards));
         course_create_sections_if_missing($course, range(0, max($weeks)));
 
+        $names = manager::get_unit_names($design);
+        foreach ($weeks as $week) {
+            $section = $DB->get_record('course_sections', ['course' => $course->id, 'section' => $week]);
+            // Only name sections that the teacher has not named: otherwise the course format decides.
+            if ($section && !empty($names[$week]) && trim((string) $section->name) === '') {
+                course_update_section($course, $section, ['name' => $names[$week]]);
+            }
+        }
+
         foreach ($cards as $card) {
             if ($card->cmid && $DB->record_exists('course_modules', ['id' => $card->cmid, 'deletioninprogress' => 0])) {
                 $result['skipped']++;
@@ -106,6 +115,7 @@ class course_generator {
             'course' => $course->id,
             'section' => (int) $card->week,
             'visible' => 0,
+            'cmidnumber' => '',
             'name' => $card->title,
             'introeditor' => ['text' => $intro, 'format' => FORMAT_HTML, 'itemid' => 0],
         ];

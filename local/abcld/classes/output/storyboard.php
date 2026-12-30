@@ -36,6 +36,8 @@ class storyboard implements \renderable, \templatable {
     protected $cards;
     /** @var bool */
     protected $canmanage;
+    /** @var string[] Sequence names by column number. */
+    protected $unitnames;
 
     /**
      * Constructor.
@@ -43,11 +45,13 @@ class storyboard implements \renderable, \templatable {
      * @param \stdClass $course
      * @param \stdClass[] $cards
      * @param bool $canmanage
+     * @param string[] $unitnames
      */
-    public function __construct(\stdClass $course, array $cards, bool $canmanage) {
+    public function __construct(\stdClass $course, array $cards, bool $canmanage, array $unitnames = []) {
         $this->course = $course;
         $this->cards = $cards;
         $this->canmanage = $canmanage;
+        $this->unitnames = $unitnames;
     }
 
     /**
@@ -132,6 +136,7 @@ class storyboard implements \renderable, \templatable {
             $weeks[] = [
                 'number' => $week,
                 'label' => manager::unit_label($this->course, $week),
+                'name' => s($this->unitnames[$week] ?? ''),
                 'cards' => $cards,
                 'hascards' => !empty($cards),
                 'totalminutes' => $weektotal,
@@ -162,6 +167,14 @@ class storyboard implements \renderable, \templatable {
 
         return [
             'courseid' => $courseid,
+            'importurl' => (new \moodle_url('/local/abcld/import.php', ['courseid' => $courseid]))->out(false),
+            'exports' => array_map(function ($format) use ($courseid) {
+                return [
+                    'label' => get_string('export' . $format, 'local_abcld'),
+                    'url' => (new \moodle_url('/local/abcld/export.php',
+                        ['courseid' => $courseid, 'format' => $format]))->out(false),
+                ];
+            }, ['pdf', 'csv', 'json']),
             'canmanage' => $this->canmanage,
             'cangenerate' => $this->canmanage && manager::uses_sections($this->course),
             'addunitlabel' => get_string(manager::uses_weeks($this->course) ? 'addweek' : 'addsection', 'local_abcld'),

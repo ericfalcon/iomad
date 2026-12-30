@@ -179,6 +179,56 @@ class manager {
     }
 
     /**
+     * Sequence names of a storyboard, indexed by column number.
+     *
+     * @param \stdClass $design
+     * @return string[]
+     */
+    public static function get_unit_names(\stdClass $design): array {
+        $names = json_decode((string) ($design->unitnames ?? ''), true);
+        return is_array($names) ? $names : [];
+    }
+
+    /**
+     * Import a parsed file into the storyboard.
+     *
+     * When appending, an activity with the same title in the same column is skipped.
+     * Activities already generated in the course are never touched.
+     *
+     * @param \stdClass $design
+     * @param array $parsed Result of interchange::parse().
+     * @param bool $replace Remove the existing cards first.
+     * @return array ['added' => int, 'skipped' => int, 'replaced' => int]
+     */
+    public static function import(\stdClass $design, array $parsed, bool $replace): array {
+        global $DB;
+        $result = ['added' => 0, 'skipped' => 0, 'replaced' => $parsed['replaced']];
+        $transaction = $DB->start_delegated_transaction();
+        if ($replace) {
+            $DB->delete_records('local_abcld_card', ['designid' => $design->id]);
+        }
+        $existing = [];
+        foreach (self::get_cards($design->id) as $card) {
+            $existing[$card->week . '|' . \core_text::strtolower($card->title)] = true;
+        }
+        foreach ($parsed['cards'] as $card) {
+            if (isset($existing[$card->week . '|' . \core_text::strtolower($card->title)])) {
+                $result['skipped']++;
+                continue;
+            }
+            self::save_card($design->id, $card);
+            $result['added']++;
+        }
+
+        $current = $replace ? [] : self::get_unit_names($design);
+        $names = $current + array_filter($parsed['units'], 'strlen');
+        $design->unitnames = json_encode((object) $names, JSON_UNESCAPED_UNICODE);
+        $DB->set_field('local_abcld_design', 'unitnames', $design->unitnames, ['id' => $design->id]);
+        $transaction->allow_commit();
+        return $result;
+    }
+
+    /**
      * Delete a card.
      *
      * @param int $cardid

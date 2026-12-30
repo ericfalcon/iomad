@@ -25,6 +25,8 @@
         "cangenerate": true,
         "addunitlabel": "Add a week",
         "courseid": 2,
+        "importurl": "#",
+        "exports": [{"label": "PDF", "url": "#"}],
         "hascards": true,
         "totalminutes": 90,
         "totalhours": 1.5,
@@ -56,8 +58,14 @@
     <p>
         <a class="btn btn-primary" href="{{addurl}}">{{#str}} addcard, local_abcld {{/str}}</a>
         {{#hascards}}{{#cangenerate}}<a class="btn btn-secondary" href="{{generateurl}}">{{#str}} generate, local_abcld {{/str}}</a>{{/cangenerate}}{{/hascards}}
+        <a class="btn btn-outline-secondary" href="{{importurl}}">{{#str}} import, local_abcld {{/str}}</a>
     </p>
     {{/canmanage}}
+    {{#hascards}}
+    <p class="abcld-exports">
+        {{#exports}}<a class="btn btn-sm btn-outline-secondary mr-1" href="{{url}}">{{label}}</a>{{/exports}}
+    </p>
+    {{/hascards}}
 
     {{#canmanage}}{{#hascards}}<p class="text-muted small">{{#str}} draghelp, local_abcld {{/str}}</p>{{/hascards}}{{/canmanage}}
     {{^hascards}}
@@ -68,6 +76,7 @@
         {{#weeks}}
         <div class="abcld-week mr-3">
             <h4 class="abcld-week-title">{{label}} <small class="text-muted">{{totalminutes}} {{#str}} minutes, local_abcld {{/str}}</small></h4>
+            {{#name}}<div class="font-weight-bold mb-2">{{name}}</div>{{/name}}
             <div class="abcld-cards" data-region="abcld-cards" data-week="{{number}}">
             {{#cards}}
             <div class="abcld-card abcld-type-{{type}} mb-2" data-cardid="{{id}}"{{#canmanage}} draggable="true"{{/canmanage}}>
