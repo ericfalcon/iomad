@@ -114,8 +114,14 @@ class manager {
         if (!types::is_valid($data->type)) {
             throw new \coding_exception('Invalid ABC LD learning type: ' . $data->type);
         }
+        $modality = $data->modality ?? 'asynchronous';
+        if (!types::is_valid_modality($modality)) {
+            throw new \coding_exception('Invalid modality: ' . $modality);
+        }
         $now = time();
         $record = (object) [
+            'objective' => $data->objective ?? '',
+            'modality' => $modality,
             'designid' => $designid,
             'title' => $data->title,
             'description' => $data->description ?? '',
@@ -205,7 +211,8 @@ class manager {
      */
     public static function compute_stats(array $cards): array {
         $empty = array_fill_keys(types::ALL, 0);
-        $stats = ['total' => 0, 'types' => $empty, 'weeks' => []];
+        $stats = ['total' => 0, 'types' => $empty, 'weeks' => [],
+            'modalities' => array_fill_keys(types::MODALITIES, 0)];
         foreach ($cards as $card) {
             $week = (int) $card->week;
             if (!isset($stats['weeks'][$week])) {
@@ -213,6 +220,9 @@ class manager {
             }
             $stats['total'] += $card->duration;
             $stats['types'][$card->type] += $card->duration;
+            if (isset($card->modality, $stats['modalities'][$card->modality])) {
+                $stats['modalities'][$card->modality] += $card->duration;
+            }
             $stats['weeks'][$week]['total'] += $card->duration;
             $stats['weeks'][$week]['types'][$card->type] += $card->duration;
         }

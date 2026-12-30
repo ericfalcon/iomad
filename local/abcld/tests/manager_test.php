@@ -105,4 +105,24 @@ final class manager_test extends \advanced_testcase {
         $this->assertEquals(0, $DB->get_field('local_abcld_card', 'sortorder', ['id' => $b]));
         $this->assertEquals(1, $DB->get_field('local_abcld_card', 'sortorder', ['id' => $c]));
     }
+
+    /**
+     * The checker flags a dominant type, missing objectives and zero durations.
+     */
+    public function test_checker(): void {
+        $this->resetAfterTest();
+        $design = manager::get_design($this->getDataGenerator()->create_course());
+        manager::save_card($design->id, (object) [
+            'title' => 'Video', 'type' => 'acquisition', 'duration' => 90, 'week' => 1, 'objective' => 'Know X']);
+        manager::save_card($design->id, (object) [
+            'title' => 'Quiz', 'type' => 'practice', 'duration' => 0, 'week' => 1]);
+
+        $advice = checker::check(manager::get_cards($design->id), 60);
+        $levels = array_column($advice, 'level');
+        $this->assertContains('warning', $levels);
+        $messages = implode("\n", array_column($advice, 'message'));
+        $this->assertStringContainsString('Quiz', $messages);
+
+        $this->assertSame([], checker::check([], 60));
+    }
 }

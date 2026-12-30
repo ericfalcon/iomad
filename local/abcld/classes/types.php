@@ -29,6 +29,32 @@ class types {
     /** @var string[] Type keys, in the canonical ABC LD order. */
     const ALL = ['acquisition', 'collaboration', 'discussion', 'investigation', 'practice', 'production'];
 
+    /** @var string[] Delivery modalities. */
+    const MODALITIES = ['inperson', 'synchronous', 'asynchronous'];
+
+    /**
+     * Whether the given key is a valid modality.
+     *
+     * @param string $modality
+     * @return bool
+     */
+    public static function is_valid_modality(string $modality): bool {
+        return in_array($modality, self::MODALITIES, true);
+    }
+
+    /**
+     * Localised modality names indexed by key.
+     *
+     * @return string[]
+     */
+    public static function get_modality_names(): array {
+        $names = [];
+        foreach (self::MODALITIES as $modality) {
+            $names[$modality] = get_string('modality_' . $modality, 'local_abcld');
+        }
+        return $names;
+    }
+
     /**
      * Whether the given key is a valid learning type.
      *

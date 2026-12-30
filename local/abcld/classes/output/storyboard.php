@@ -17,6 +17,7 @@
 
 namespace local_abcld\output;
 
+use local_abcld\checker;
 use local_abcld\manager;
 use local_abcld\types;
 
@@ -57,6 +58,7 @@ class storyboard implements \renderable, \templatable {
      */
     public function export_for_template(\renderer_base $output): array {
         $names = types::get_names();
+        $modalitynames = types::get_modality_names();
         $stats = manager::compute_stats($this->cards);
         $courseid = $this->course->id;
 
@@ -69,6 +71,27 @@ class storyboard implements \renderable, \templatable {
                 'description' => get_string('type_' . $type . '_desc', 'local_abcld'),
                 'minutes' => $minutes,
                 'percent' => $stats['total'] ? round(100 * $minutes / $stats['total']) : 0,
+            ];
+        }
+
+        $modalities = [];
+        foreach (types::MODALITIES as $modality) {
+            $minutes = $stats['modalities'][$modality];
+            $modalities[] = [
+                'name' => $modalitynames[$modality],
+                'minutes' => $minutes,
+                'percent' => $stats['total'] ? round(100 * $minutes / $stats['total']) : 0,
+            ];
+        }
+
+        $threshold = (int) get_config('local_abcld', 'dominantthreshold') ?: checker::DEFAULT_DOMINANT;
+        $advice = [];
+        foreach (checker::check($this->cards, $threshold) as $item) {
+            $advice[] = [
+                'warning' => $item['level'] === 'warning',
+                'message' => $item['message'],
+                'editurl' => $item['cardid'] ? (new \moodle_url('/local/abcld/card.php',
+                    ['courseid' => $courseid, 'id' => $item['cardid']]))->out(false) : '',
             ];
         }
 
@@ -95,6 +118,9 @@ class storyboard implements \renderable, \templatable {
                     'hasdescription' => trim((string) $card->description) !== '',
                     'type' => $card->type,
                     'typename' => $names[$card->type],
+                    'modalityname' => $modalitynames[$card->modality] ?? '',
+                    'objective' => s($card->objective),
+                    'hasobjective' => trim((string) $card->objective) !== '',
                     'duration' => $card->duration,
                     'editurl' => (new \moodle_url('/local/abcld/card.php',
                         ['courseid' => $courseid, 'id' => $card->id]))->out(false),
@@ -143,6 +169,9 @@ class storyboard implements \renderable, \templatable {
             'totalminutes' => $stats['total'],
             'totalhours' => round($stats['total'] / 60, 1),
             'legend' => $legend,
+            'modalities' => $modalities,
+            'advice' => $advice,
+            'hasadvice' => !empty($advice),
             'weeks' => $weeks,
             'chart' => $chart,
             'addweekurl' => (new \moodle_url('/local/abcld/card.php',

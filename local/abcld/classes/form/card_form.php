@@ -51,6 +51,14 @@ class card_form extends \moodleform {
         $mform->addElement('select', 'type', get_string('cardtype', 'local_abcld'), types::get_names());
         $mform->addHelpButton('type', 'cardtype', 'local_abcld');
 
+        $mform->addElement('textarea', 'objective', get_string('cardobjective', 'local_abcld'),
+            ['rows' => 2, 'cols' => 60]);
+        $mform->setType('objective', PARAM_TEXT);
+        $mform->addHelpButton('objective', 'cardobjective', 'local_abcld');
+
+        $mform->addElement('select', 'modality', get_string('cardmodality', 'local_abcld'), types::get_modality_names());
+        $mform->setDefault('modality', 'asynchronous');
+
         $mform->addElement('textarea', 'description', get_string('carddescription', 'local_abcld'),
             ['rows' => 5, 'cols' => 60]);
         $mform->setType('description', PARAM_TEXT);
@@ -79,6 +87,9 @@ class card_form extends \moodleform {
         $errors = parent::validation($data, $files);
         if (!types::is_valid($data['type'])) {
             $errors['type'] = get_string('invalidtype', 'local_abcld');
+        }
+        if (!types::is_valid_modality($data['modality'])) {
+            $errors['modality'] = get_string('invalidtype', 'local_abcld');
         }
         if ((int) $data['duration'] < 0 || (int) $data['duration'] > 10080) {
             $errors['duration'] = get_string('invalidduration', 'local_abcld');

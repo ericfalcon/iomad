@@ -97,6 +97,9 @@ class course_generator {
 
         $modulename = self::MODULE_MAP[$card->type];
         $intro = trim((string) $card->description) === '' ? '' : nl2br(s($card->description));
+        if (trim((string) $card->objective) !== '') {
+            $intro = '<p><strong>' . get_string('cardobjective', 'local_abcld') . ' :</strong> ' . s($card->objective) . '</p>' . $intro;
+        }
 
         $info = (object) [
             'modulename' => $modulename,
