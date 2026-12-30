@@ -20,7 +20,7 @@ namespace local_abcld;
 /**
  * Turns a storyboard into course sections and hidden activities.
  *
- * Each week becomes a course section; each card becomes one hidden activity whose
+ * Each storyboard column becomes a course section (named by the course format); each card becomes one hidden activity whose
  * module depends on the card learning type. Cards already generated are skipped.
  *
  * @package    local_abcld
@@ -50,6 +50,9 @@ class course_generator {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/course/lib.php');
 
+        if (!manager::uses_sections($course)) {
+            throw new \moodle_exception('formatnosections', 'local_abcld');
+        }
         $result = ['created' => 0, 'skipped' => 0, 'failed' => 0, 'errors' => []];
         $cards = manager::get_cards($design->id);
         if (!$cards) {
@@ -60,9 +63,6 @@ class course_generator {
             return (int) $card->week;
         }, $cards));
         course_create_sections_if_missing($course, range(0, max($weeks)));
-        foreach ($weeks as $week) {
-            self::name_section($course, $week);
-        }
 
         foreach ($cards as $card) {
             if ($card->cmid && $DB->record_exists('course_modules', ['id' => $card->cmid, 'deletioninprogress' => 0])) {
@@ -81,20 +81,6 @@ class course_generator {
         }
         rebuild_course_cache($course->id, true);
         return $result;
-    }
-
-    /**
-     * Give a generated section its week name, unless the teacher already named it.
-     *
-     * @param \stdClass $course
-     * @param int $week
-     */
-    protected static function name_section(\stdClass $course, int $week): void {
-        global $DB;
-        $section = $DB->get_record('course_sections', ['course' => $course->id, 'section' => $week]);
-        if ($section && trim((string) $section->name) === '') {
-            course_update_section($course, $section, ['name' => get_string('weeknumber', 'local_abcld', $week)]);
-        }
     }
 
     /**

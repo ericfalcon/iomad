@@ -60,7 +60,8 @@ class card_form extends \moodleform {
         $mform->setDefault('duration', 30);
         $mform->addHelpButton('duration', 'cardduration', 'local_abcld');
 
-        $mform->addElement('text', 'week', get_string('cardweek', 'local_abcld'), ['size' => 4]);
+        $weeks = \local_abcld\manager::uses_weeks($this->_customdata['course']);
+        $mform->addElement('text', 'week', get_string($weeks ? 'cardweek' : 'cardsection', 'local_abcld'), ['size' => 4]);
         $mform->setType('week', PARAM_INT);
         $mform->setDefault('week', 1);
 

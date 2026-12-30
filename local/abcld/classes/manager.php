@@ -49,6 +49,37 @@ class manager {
     }
 
     /**
+     * Whether the course format organises the course in dated weeks.
+     *
+     * @param \stdClass $course
+     * @return bool
+     */
+    public static function uses_weeks(\stdClass $course): bool {
+        return in_array($course->format, ['weeks', 'weekly'], true);
+    }
+
+    /**
+     * Whether the course format has sections the storyboard can generate.
+     *
+     * @param \stdClass $course
+     * @return bool
+     */
+    public static function uses_sections(\stdClass $course): bool {
+        return course_get_format($course)->uses_sections();
+    }
+
+    /**
+     * Label of a storyboard column: "Week N" for weekly courses, "Section N" otherwise.
+     *
+     * @param \stdClass $course
+     * @param int $number
+     * @return string
+     */
+    public static function unit_label(\stdClass $course, int $number): string {
+        return get_string(self::uses_weeks($course) ? 'weeknumber' : 'sectionnumber', 'local_abcld', $number);
+    }
+
+    /**
      * Cards of a storyboard, ordered by week then position.
      *
      * @param int $designid
@@ -106,6 +137,39 @@ class manager {
         }
         $DB->set_field('local_abcld_design', 'timemodified', $now, ['id' => $designid]);
         return $id;
+    }
+
+    /**
+     * Move a card to a week and position, renumbering the positions of both weeks.
+     *
+     * @param int $designid
+     * @param int $cardid
+     * @param int $week Target week (>= 1).
+     * @param int $position Target index in the week (0 = first); clamped to the week size.
+     */
+    public static function move_card(int $designid, int $cardid, int $week, int $position): void {
+        global $DB;
+        $card = self::get_card($cardid, $designid);
+        $week = max(1, $week);
+        $oldweek = (int) $card->week;
+
+        $transaction = $DB->start_delegated_transaction();
+        $ids = array_keys($DB->get_records_select('local_abcld_card', 'designid = ? AND week = ? AND id <> ?',
+            [$designid, $week, $cardid], 'sortorder, id', 'id'));
+        array_splice($ids, max(0, min($position, count($ids))), 0, [$cardid]);
+        $DB->set_field('local_abcld_card', 'week', $week, ['id' => $cardid]);
+        foreach ($ids as $order => $id) {
+            $DB->set_field('local_abcld_card', 'sortorder', $order, ['id' => $id]);
+        }
+        if ($oldweek !== $week) {
+            $others = array_keys($DB->get_records('local_abcld_card', ['designid' => $designid, 'week' => $oldweek],
+                'sortorder, id', 'id'));
+            foreach ($others as $order => $id) {
+                $DB->set_field('local_abcld_card', 'sortorder', $order, ['id' => $id]);
+            }
+        }
+        $DB->set_field('local_abcld_design', 'timemodified', time(), ['id' => $designid]);
+        $transaction->allow_commit();
     }
 
     /**

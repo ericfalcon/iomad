@@ -64,6 +64,9 @@ if ($action === 'delete' && $cardid) {
 
 if ($action === 'generate') {
     require_capability('local/abcld:manage', $context);
+    if (!\local_abcld\manager::uses_sections($course)) {
+        throw new moodle_exception('formatnosections', 'local_abcld', $url);
+    }
     require_capability('moodle/course:manageactivities', $context);
     if (optional_param('confirm', 0, PARAM_BOOL) && confirm_sesskey()) {
         $result = \local_abcld\course_generator::generate($course, $design);

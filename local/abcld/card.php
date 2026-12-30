@@ -45,7 +45,7 @@ $PAGE->navbar->add(get_string('pluginname', 'local_abcld'), $returnurl);
 
 $design = \local_abcld\manager::get_design($course);
 
-$form = new \local_abcld\form\card_form($PAGE->url);
+$form = new \local_abcld\form\card_form($PAGE->url, ['course' => $course]);
 if ($cardid) {
     $form->set_data(\local_abcld\manager::get_card($cardid, $design->id));
 } else {

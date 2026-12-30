@@ -22,6 +22,9 @@
     Example context (json):
     {
         "canmanage": true,
+        "cangenerate": true,
+        "addunitlabel": "Add a week",
+        "courseid": 2,
         "hascards": true,
         "totalminutes": 90,
         "totalhours": 1.5,
@@ -36,7 +39,7 @@
             "segments": [{"type": "acquisition", "title": "Acquisition: 60 min", "grow": 60}]}]
     }
 }}
-<div class="local-abcld">
+<div class="local-abcld" data-region="abcld" data-courseid="{{courseid}}" data-canmanage="{{#canmanage}}1{{/canmanage}}{{^canmanage}}0{{/canmanage}}">
     <div class="abcld-legend d-flex flex-wrap mb-3">
         {{#legend}}
         <div class="abcld-legend-item abcld-type-{{key}} mr-2 mb-2" title="{{description}}">
@@ -49,10 +52,11 @@
     {{#canmanage}}
     <p>
         <a class="btn btn-primary" href="{{addurl}}">{{#str}} addcard, local_abcld {{/str}}</a>
-        {{#hascards}}<a class="btn btn-secondary" href="{{generateurl}}">{{#str}} generate, local_abcld {{/str}}</a>{{/hascards}}
+        {{#hascards}}{{#cangenerate}}<a class="btn btn-secondary" href="{{generateurl}}">{{#str}} generate, local_abcld {{/str}}</a>{{/cangenerate}}{{/hascards}}
     </p>
     {{/canmanage}}
 
+    {{#canmanage}}{{#hascards}}<p class="text-muted small">{{#str}} draghelp, local_abcld {{/str}}</p>{{/hascards}}{{/canmanage}}
     {{^hascards}}
     <div class="alert alert-info">{{#str}} nocards, local_abcld {{/str}}</div>
     {{/hascards}}
@@ -61,8 +65,9 @@
         {{#weeks}}
         <div class="abcld-week mr-3">
             <h4 class="abcld-week-title">{{label}} <small class="text-muted">{{totalminutes}} {{#str}} minutes, local_abcld {{/str}}</small></h4>
+            <div class="abcld-cards" data-region="abcld-cards" data-week="{{number}}">
             {{#cards}}
-            <div class="abcld-card abcld-type-{{type}} mb-2">
+            <div class="abcld-card abcld-type-{{type}} mb-2" data-cardid="{{id}}"{{#canmanage}} draggable="true"{{/canmanage}}>
                 <div class="abcld-card-type">{{typename}} · {{duration}} {{#str}} minutes, local_abcld {{/str}}</div>
                 <div class="abcld-card-title">{{title}}</div>
                 {{#hasdescription}}<div class="abcld-card-desc">{{description}}</div>{{/hasdescription}}
@@ -74,13 +79,14 @@
                 {{/canmanage}}
             </div>
             {{/cards}}
-            {{^hascards}}<p class="text-muted small">{{#str}} emptyweek, local_abcld {{/str}}</p>{{/hascards}}
+            </div>
+            {{^hascards}}<p class="text-muted small abcld-empty">{{#str}} emptyweek, local_abcld {{/str}}</p>{{/hascards}}
             {{#canmanage}}<a class="btn btn-sm btn-secondary" href="{{addurl}}">+ {{#str}} addcard, local_abcld {{/str}}</a>{{/canmanage}}
         </div>
         {{/weeks}}
         {{#canmanage}}
         <div class="abcld-week">
-            <a class="btn btn-outline-secondary" href="{{addweekurl}}">+ {{#str}} addweek, local_abcld {{/str}}</a>
+            <a class="btn btn-outline-secondary" href="{{addweekurl}}">+ {{addunitlabel}}</a>
         </div>
         {{/canmanage}}
     </div>
@@ -103,3 +109,10 @@
     </div>
     {{/hascards}}
 </div>
+{{#canmanage}}
+{{#js}}
+require(['local_abcld/board'], function(board) {
+    board.init();
+});
+{{/js}}
+{{/canmanage}}

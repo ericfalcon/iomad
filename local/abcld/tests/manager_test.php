@@ -79,4 +79,30 @@ final class manager_test extends \advanced_testcase {
         $this->assertFalse($DB->record_exists('local_abcld_design', ['courseid' => $course->id]));
         $this->assertEquals(0, $DB->count_records('local_abcld_card'));
     }
+
+    /**
+     * Moving a card reorders its target week and renumbers both weeks.
+     */
+    public function test_move_card(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $design = manager::get_design($this->getDataGenerator()->create_course());
+        $mk = function (string $title, int $week) use ($design) {
+            return manager::save_card($design->id, (object) [
+                'title' => $title, 'type' => 'practice', 'duration' => 10, 'week' => $week]);
+        };
+        $a = $mk('a', 1);
+        $b = $mk('b', 1);
+        $c = $mk('c', 2);
+
+        manager::move_card($design->id, $c, 1, 1);
+        $titles = array_column(array_map(fn($x) => (array) $x, manager::get_cards($design->id)), 'title');
+        $this->assertSame(['a', 'c', 'b'], $titles);
+        $this->assertEquals(1, $DB->get_field('local_abcld_card', 'week', ['id' => $c]));
+
+        manager::move_card($design->id, $b, 3, 99);
+        $this->assertEquals(3, $DB->get_field('local_abcld_card', 'week', ['id' => $b]));
+        $this->assertEquals(0, $DB->get_field('local_abcld_card', 'sortorder', ['id' => $b]));
+        $this->assertEquals(1, $DB->get_field('local_abcld_card', 'sortorder', ['id' => $c]));
+    }
 }

@@ -105,7 +105,7 @@ class storyboard implements \renderable, \templatable {
             $weektotal = $stats['weeks'][$week]['total'] ?? 0;
             $weeks[] = [
                 'number' => $week,
-                'label' => get_string('weeknumber', 'local_abcld', $week),
+                'label' => manager::unit_label($this->course, $week),
                 'cards' => $cards,
                 'hascards' => !empty($cards),
                 'totalminutes' => $weektotal,
@@ -127,7 +127,7 @@ class storyboard implements \renderable, \templatable {
                 }
             }
             $chart[] = [
-                'label' => get_string('weeknumber', 'local_abcld', $week),
+                'label' => manager::unit_label($this->course, $week),
                 'totalminutes' => $weektotal,
                 'width' => $maxweektotal ? round(100 * $weektotal / $maxweektotal, 1) : 0,
                 'segments' => $segments,
@@ -135,7 +135,10 @@ class storyboard implements \renderable, \templatable {
         }
 
         return [
+            'courseid' => $courseid,
             'canmanage' => $this->canmanage,
+            'cangenerate' => $this->canmanage && manager::uses_sections($this->course),
+            'addunitlabel' => get_string(manager::uses_weeks($this->course) ? 'addweek' : 'addsection', 'local_abcld'),
             'hascards' => !empty($this->cards),
             'totalminutes' => $stats['total'],
             'totalhours' => round($stats['total'] / 60, 1),

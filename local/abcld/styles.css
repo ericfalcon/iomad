@@ -21,3 +21,8 @@
 .local-abcld .abcld-chart-total { width: 4rem; text-align: right; }
 .local-abcld .abcld-chart-bar { height: 1.5rem; border-radius: 3px; overflow: hidden; }
 .local-abcld .abcld-chart-bar > div { border-left-width: 0; }
+
+.local-abcld[data-canmanage="1"] .abcld-card { cursor: grab; }
+.local-abcld .abcld-cards { min-height: 3rem; border-radius: 4px; }
+.local-abcld .abcld-cards.abcld-dragover { outline: 2px dashed #6c757d; outline-offset: 2px; }
+.local-abcld .abcld-card.abcld-dragging { opacity: .4; }
